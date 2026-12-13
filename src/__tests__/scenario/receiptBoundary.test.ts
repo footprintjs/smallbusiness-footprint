@@ -47,3 +47,22 @@ describe.each(['executeAction', 'executeServiceFlow'] as const)('%s receipt boun
     expect(reads).toEqual({ acknowledgement: 1, output: 1, response: 0 });
   });
 });
+
+it('preserves an acknowledgement when an explicitly requested private response throws', async () => {
+  const response = vi.fn(() => { throw new Error('PRIVATE_RESPONSE'); });
+  const reserve = vi.fn(async () => ({
+    acknowledgement: 'held' as const, output: { status: 'HELD' },
+    get response() { return response(); },
+  }));
+  const shop = createFixturePlatform({ captureCause: true, includeResponse: true, providers: { checkout: { reserve } } });
+  const result = await shop.executeServiceFlow(fixtureContext, 'create-order', validCheckout);
+  expect(result.status).toBe('success');
+  expect(result.acknowledgement).toBe('held');
+  expect(result.result).toEqual({ status: 'HELD' });
+  expect(result.evidence?.effects).toEqual([expect.objectContaining({ phase: 'acknowledged' })]);
+  expect(result.observationError).toMatch(/response/i);
+  expect(result).not.toHaveProperty('response');
+  expect(JSON.stringify(result)).not.toContain('PRIVATE_RESPONSE');
+  expect(response).toHaveBeenCalledOnce();
+  expect(reserve).toHaveBeenCalledOnce();
+});

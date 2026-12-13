@@ -131,8 +131,17 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
       const acknowledged = (observationError?: string): BusinessServiceResult => {
         const receipt = validateBusinessReceipt(request.receipt);
         const output = safeBusinessOutput(receipt.output);
-        const response = includeResponse ? receipt.response : undefined;
-        return { status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...observed(true), ...(observationError ? { observationError } : {}), flowMeta: { ...meta(flow, action), snapshot: { output } }, ...(response !== undefined ? { response } : {}) };
+        const recording = observed(true);
+        const flowMeta = { ...meta(flow, action), snapshot: { output } };
+        let response: unknown;
+        if (includeResponse) {
+          try { response = receipt.response; }
+          catch { observationError ??= 'The operation was acknowledged but its private response is unavailable'; }
+        }
+        return {
+          status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...recording, flowMeta,
+          ...(observationError ? { observationError } : {}), ...(response !== undefined ? { response } : {}),
+        };
       };
       // Builders and executor setup can throw. Publish only for the guarded run.
       requests.set(ref, request);
