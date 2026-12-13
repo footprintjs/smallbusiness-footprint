@@ -8,8 +8,8 @@ import { allBusinessProfiles, toBusinessTypeConfig } from './profiles/index.js';
 import { allBusinessActions } from './actions/index.js';
 import { createBusinessServiceRegistry, buildActionDispatch } from './flows/index.js';
 import type { BusinessServiceRegistry, BusinessServiceResult, ServiceDescription, BuiltServiceFlow, ActionDispatch, ActionFlowRegistry } from './flows/index.js';
-import { invokeCheckout } from './checkoutEvidence.js';
-import { assertBusinessScope, createBusinessOperations, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure, BusinessOperationError } from './operations.js';
+import { invokeProvider } from './providerEvidence.js';
+import { isProviderAction, assertBusinessScope, createBusinessOperations, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure, BusinessOperationError } from './operations.js';
 import type { BusinessScope, BusinessProviders, BusinessOperations } from './operations.js';
 import type { BusinessType, BusinessTypeConfig, BusinessRepository, UnitOverrideStore, UnitOverrides } from './types.js';
 import { businessTerminology, resolveTerminologyLabel } from './terminology/businessTerms.js';
@@ -30,7 +30,7 @@ export type BusinessPlatform = Platform & {
 };
 /** Omitted arrays use the built-in presets. Supplied arrays replace them; spread defaults to extend. */
 export type BusinessDefinitions = { readonly modules?: readonly ModuleDefinition[]; readonly profiles?: readonly ProfileDefinition[] };
-export type BusinessPlatformConfig = BusinessDefinitions & { profileStore: ProfileStore; repository?: BusinessRepository; scope?: BusinessScope; overrideStore?: UnitOverrideStore; providers?: BusinessProviders; operations?: BusinessOperations; authorizer?: ActionAuthorizer; flowRegistry?: ActionFlowRegistry; includeResponse?: boolean; captureCause?: ActionExecutorOptions['captureCause']; traceRecorder?: TraceRecorder; onTraceError?: (error: unknown) => void; executionOptions?: ActionExecutorOptions['executionOptions']; recordSink?: ActionExecutorOptions['recordSink']; recordSinkFlushTimeoutMs?: ActionExecutorOptions['recordSinkFlushTimeoutMs'] };
+export type BusinessPlatformConfig = BusinessDefinitions & { profileStore: ProfileStore; repository?: BusinessRepository; scope?: BusinessScope; overrideStore?: UnitOverrideStore; providers?: BusinessProviders; operations?: BusinessOperations; authorizer?: ActionAuthorizer; flowRegistry?: ActionFlowRegistry; includeResponse?: boolean; captureCause?: ActionExecutorOptions['captureCause']; traceRecorder?: TraceRecorder; traceRecorderTimeoutMs?: ActionExecutorOptions['traceRecorderTimeoutMs']; onTraceError?: (error: unknown) => void; executionOptions?: ActionExecutorOptions['executionOptions']; recordSink?: ActionExecutorOptions['recordSink']; recordSinkFlushTimeoutMs?: ActionExecutorOptions['recordSinkFlushTimeoutMs'] };
 export function createBusinessPlatform(config: BusinessPlatformConfig): BusinessPlatform {
   const scope = config.scope ? Object.freeze({ ...config.scope }) : undefined;
   const registry = createModuleRegistry({ modules: config.modules ?? allBusinessModules, profileTypes: config.profiles ?? allBusinessProfiles });
@@ -47,7 +47,6 @@ export function createBusinessPlatform(config: BusinessPlatformConfig): Business
   const overrides = { ...config.operations };
   const operations = createBusinessOperations(config.repository, config.providers, overrides);
   const captureCause = config.captureCause === true;
-  const reserve = captureCause && !Object.hasOwn(overrides, 'create-order') ? operations['create-order'] : undefined;
   const handlers: Record<string, ActionHandler> = {};
   for (const [actionId, operation] of Object.entries(operations)) if (operation) handlers[actionId] = async (_actionId, input, context, reporter) => {
     assertBusinessScope(scope, { tenantId: context.tenantId ?? '', unitId: context.unitId, ...(context.campusId ? { campusId: context.campusId } : {}) });
@@ -55,8 +54,11 @@ export function createBusinessPlatform(config: BusinessPlatformConfig): Business
     try {
       const command = input as Record<string, unknown>;
       const operationContext = { ...scope!, businessType: businessType(context.profileType), ...(context.userId ? { userId: context.userId } : {}) };
-      const receipt = captureCause && actionId === 'create-order' && reporter
-        ? await invokeCheckout(operation, command, operationContext, { reporter, reserve, runtimeStageId: 'execute-action' })
+      const receipt = captureCause && reporter && isProviderAction(actionId)
+        ? await invokeProvider(operation, command, operationContext, {
+          reporter, actionId, configured: Object.hasOwn(overrides, actionId) ? undefined : operation,
+          runtimeStageId: 'execute-action',
+        })
         : validateBusinessReceipt(await operation(command, operationContext));
       return { acknowledgement: receipt.acknowledgement, output: safeBusinessOutput(receipt.output) };
     }
@@ -87,7 +89,7 @@ export function createBusinessPlatform(config: BusinessPlatformConfig): Business
       return { ...binding, revision: binding.revision + override.revision, moduleOverrides: [...enabled].sort() };
     },
   };
-  const basePlatform = createPlatform({ registry, profileStore, actionRegistry: createActionRegistry({ actions: [...allBusinessActions] }), handlers, authorizer: config.authorizer ?? (() => false), traceRecorder: config.traceRecorder, onTraceError: config.onTraceError, captureCause, executionOptions: config.executionOptions, recordSink: config.recordSink, recordSinkFlushTimeoutMs: config.recordSinkFlushTimeoutMs });
+  const basePlatform = createPlatform({ registry, profileStore, actionRegistry: createActionRegistry({ actions: [...allBusinessActions] }), handlers, authorizer: config.authorizer ?? (() => false), traceRecorder: config.traceRecorder, traceRecorderTimeoutMs: config.traceRecorderTimeoutMs, onTraceError: config.onTraceError, captureCause, executionOptions: config.executionOptions, recordSink: config.recordSink, recordSinkFlushTimeoutMs: config.recordSinkFlushTimeoutMs });
   const serviceRegistry = createBusinessServiceRegistry(config.repository, {
     scope: scope, providers: config.providers, operations: overrides, flowRegistry: config.flowRegistry, includeResponse: config.includeResponse, captureCause, termsForType,
     prepare: async (actionId, input, context) => {

@@ -1,7 +1,7 @@
 import { flowChart } from 'footprintjs';
 import type { FlowChart } from 'footprintjs';
 import type { ScopeFacade } from 'footprintjs/advanced';
-import { invokeCheckout, type CheckoutCapture } from '../../checkoutEvidence.js';
+import { invokeProvider, type ProviderCapture } from '../../providerEvidence.js';
 import { BusinessOperationError, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../../operations.js';
 import type { BusinessOperation, BusinessOperationContext, BusinessOperationReceipt } from '../../operations.js';
 export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt };
@@ -13,7 +13,7 @@ export function createBusinessOperationFlow(actionId: string, dependencies: Busi
 }
 
 export function buildOperationFlow(
-  actionId: string, dependencies: BusinessFlowDependencies, description: string, checkout?: CheckoutCapture,
+  actionId: string, dependencies: BusinessFlowDependencies, description: string, capture?: ProviderCapture,
 ): BusinessFlowChart {
   const request = (scope: ScopeFacade) => {
     const input = scope.getValue('input') as { requestRef?: string } | undefined;
@@ -30,8 +30,8 @@ export function buildOperationFlow(
     .addFunction('Execute-Operation', async scope => {
       const ctx = request(scope);
       try {
-        ctx.receipt = actionId === 'create-order' && checkout
-          ? await invokeCheckout(dependencies.operation!, ctx.input, ctx.context, checkout, dependencies)
+        ctx.receipt = capture && capture.actionId === actionId
+          ? await invokeProvider(dependencies.operation!, ctx.input, ctx.context, capture, dependencies)
           : validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context));
       }
       catch (error) { throw safeBusinessFailure(error, actionId); }

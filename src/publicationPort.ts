@@ -1,3 +1,4 @@
+import { providerBridge } from './providerEvidence.js';
 import { BusinessOperationError } from './operations.js';
 import { validateBusinessCommand } from './commandValidation.js';
 import type { BusinessOperation, BusinessOperationContext } from './operations.js';
@@ -60,10 +61,12 @@ export function parseBusinessPublicationCommand(raw: Readonly<Record<string, unk
 }
 /** Wrap an existing authoritative workflow; this bridge performs no storage writes. */
 export function createPublicationOperation(port: BusinessPublicationPort): BusinessOperation {
-  return async (input, context) => {
+  return providerBridge('publish-storefront', async (input, context, enter) => {
     const command = parseBusinessPublicationCommand(input);
-    const receipt = await port.publish(command, context);
+    const publish = port.publish;
+    if (typeof publish === 'function') enter?.();
+    const receipt = await Reflect.apply(publish, port, [command, context]);
     if (!receipt || receipt.config?.version !== command.expectedVersion + 1 || receipt.config.publication?.revision !== receipt.config.version || receipt.config.publication.storeId !== context.unitId || !text(receipt.traceRunId) || !text(receipt.config.publication.publishedAt) || !Number.isFinite(Date.parse(receipt.config.publication.publishedAt)) || ('expectedRevision' in command && receipt.source?.revision !== command.expectedRevision + 1)) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The publisher returned no matching committed revision');
     return { acknowledgement: 'committed', output: { ...receipt.config.publication, traceRunId: receipt.traceRunId, ...(receipt.source ? { sourceRevision: receipt.source.revision } : {}) }, response: receipt };
-  };
+  });
 }

@@ -4,7 +4,7 @@ For backend developers connecting configurable commerce workflows to their own s
 
 [Release-kit quickstart](docs/QUICKSTART.md) · [Integration contracts](docs/INTEGRATION.md) · [Guarantees and ownership](#guarantees-and-ownership)
 
-**Version 2.0.0** requires `footprint-blueprint@2.0.0`, `footprintjs@14.3.0`, `foottrace@2.3.2` and Zod on Node 24.15–24.x. The checkout uses a development copy of the published Blueprint 2.0.0 archive. See the [migration and verification steps](docs/QUICKSTART.md#version-200).
+**This checkout** requires `footprint-blueprint@2.1.0`, `footprintjs@14.3.0`, `foottrace@2.3.2` and Zod on Node 24.15–24.x. The checkout uses a development copy of the published Blueprint 2.1.0 archive. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
 
 SMB is optional. Framework-only applications use Blueprint directly; commerce consumers can install SMB and its declared dependencies are installed automatically. Within Blueprint, focused subpaths select runtime entry graphs and dynamic `import()` provides loading on demand. Ordinary dependency downloads still occur at package installation.
 
@@ -67,18 +67,32 @@ A supplied repository is low-level, already bound to the declared store. `create
 - A real provider acknowledgement is required for success. A later observational failure preserves that acknowledgement, so it cannot be mistaken for an unperformed operation.
 - Footprint records the execution. The library does not provision distributed locks, payment providers, queues, durable checkpoints, scheduler jobs or email delivery.
 
-For migration and provider contracts, see [docs/INTEGRATION.md](docs/INTEGRATION.md). Build the sibling Blueprint root first, then run `pnpm build`, `pnpm typecheck` and `pnpm test` from the SMB repository root on Node 24.15–24.x. Tests use local fixtures; the exact-head hosted checks and release validation record capture the actual results.
+For migration and provider contracts, see [docs/INTEGRATION.md](docs/INTEGRATION.md). Install from the frozen lockfile, then run `pnpm build`, `pnpm typecheck` and `pnpm test` from the SMB repository root on Node 24.15–24.x. Tests use local fixtures; the exact-head hosted checks and release validation record capture the actual results.
 
 ## Shared receipt boundary
 
 Direct `executeAction` calls use Blueprint. Recorded `executeServiceFlow` calls keep their existing native snapshot, manifest, narrative and cause capture.
 
-Set `captureCause: true` on the trusted `createBusinessPlatform` configuration to enable Blueprint cause capture on direct actions. This option also adds metadata-only checkout observations to `result.evidence` on direct actions and the built-in `create-order` service. A standalone service registry accepts the same flag. The option defaults to off. Customer commands cannot enable it.
+Set `captureCause: true` on the trusted `createBusinessPlatform` configuration to enable Blueprint cause capture on direct actions. The same flag adds provider metadata to `result.evidence` for direct actions and built-in services. A standalone service registry accepts the same flag. The option defaults to off. Customer commands cannot enable it.
 
-- The reservation boundary is `providers.checkout.reserve` or the port invoked by `createCheckoutOperation`. The local call records `checkout` / `reserve` at `execute-action` or `execute-operation` under the current run and store scope.
-- Phase `acknowledged` means the port returned a valid business receipt. Check its acknowledgement separately. A held or pending reservation cannot prove a charge or customer delivery. Missing, rejected or invalid replies leave the effect `unknown`.
-- A call that never starts supplies no reservation evidence. Opaque overrides and custom service flows require their own observations. The new evidence excludes provider payloads, errors and child identifiers. A returned `traceRunId` alone cannot establish a nested causal link.
-- Applications own authoritative transactions and receipt storage. Shared evidence is observational. Missing capture never authorizes a retry.
+| Action | Recorded provider method |
+| --- | --- |
+| `create-order` | `checkout.reserve` |
+| `process-payment` | `payments.start` |
+| `schedule-campaign` | `campaigns.schedule` |
+| `send-campaign-batch` | `campaigns.sendBatch` |
+| `update-stock` | `inventory.adjust` |
+| `publish-storefront` | `publication.publish` |
+
+The call is recorded at `execute-action` or `execute-operation` under the current run and store. Configure methods under `providers`. The built-in checkout, inventory and publication adapters also recognize their own validated port calls when used under `operations`.
+
+- `acknowledged` means the local port returned a valid receipt. A pending payment receipt still leaves the charge unknown. Missing, rejected or invalid replies leave the effect `unknown`.
+- Calls that never start supply no provider facts. Opaque overrides and custom service flows need their own observations. Provider facts exclude payloads, errors and child identifiers. A returned `traceRunId` alone cannot establish a causal link.
+- Applications own authoritative transactions and receipt storage. Missing capture never authorizes a retry.
+
+### Recorder wait
+
+For a direct action, `traceRecorderTimeoutMs` limits how long Blueprint waits for an asynchronous `traceRecorder.record` result. The default is 250 ms. Pass an integer from 0 to 2000. Zero lets an already settled native promise finish its turn. A missed deadline reports a pending recording through `onTraceError` and preserves the action result. Persistence stays unknown. This deadline cannot interrupt synchronous work or cancel the recorder. Native sink flushing has a separate `recordSinkFlushTimeoutMs` setting.
 
 ## Shipping adapter extension
 

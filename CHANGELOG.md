@@ -1,7 +1,8 @@
 # Unreleased
 
+- Pin Blueprint 2.1.0 and expose its direct action recorder deadline (`traceRecorderTimeoutMs`, default 250 ms). A slow recording does not reverse an acknowledged operation.
 - Register prepared service requests only for the guarded run so failed setup cannot retain private commands.
-- Add opt-in direct action cause capture and scoped checkout reservation evidence for actions and built-in services. Unconfirmed effects remain unknown.
+- Add opt-in direct action cause capture and scoped observations for checkout, payments, campaigns, inventory and publication on direct actions and built-in services. Unconfirmed effects remain unknown.
 
 # 2.1.0 — 2026-11-27
 

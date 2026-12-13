@@ -1,5 +1,5 @@
 import type { ExecutionEvidence } from 'footprint-blueprint/actions';
-import { serviceCollector, serviceEvidence } from '../checkoutEvidence.js';
+import { serviceCollector, serviceEvidence, type ProviderCapture } from '../providerEvidence.js';
 import { randomUUID } from 'node:crypto';
 import { createTenantContext } from 'footprint-blueprint/tenancy';
 import { immutableValue } from 'footprint-blueprint/features';
@@ -8,9 +8,9 @@ import { FlowChartExecutor, ManifestFlowRecorder } from 'footprintjs';
 import { ScopeFacade } from 'footprintjs/advanced';
 import type { BusinessRepository, BusinessFlowContext, BusinessType } from '../types.js';
 import { businessTerminology } from '../terminology/businessTerms.js';
-import { assertBusinessScope, BusinessOperationError, createBusinessOperations, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../operations.js';
+import { isProviderAction, assertBusinessScope, BusinessOperationError, createBusinessOperations, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../operations.js';
 import type { BusinessOperations, BusinessProviders, BusinessScope, BusinessOperationContext, BusinessAcknowledgement } from '../operations.js';
-import { createBusinessOperationFlow } from './shared/businessFlow.js';
+import { buildOperationFlow } from './shared/businessFlow.js';
 import type { BusinessFlowChart, BusinessFlowDependencies, BusinessRequest } from './shared/businessFlow.js';
 import { createProductCreateFlow } from './catalog/productCreateFlow.js';
 import { createProductUpdateFlow } from './catalog/productUpdateFlow.js';
@@ -18,12 +18,15 @@ import { buildOrderCreateFlow, createOrderCreateFlow } from './orders/orderCreat
 import { createSubscriberCreateFlow } from './subscribers/subscriberCreateFlow.js';
 import { createSubscriberUnsubscribeFlow } from './subscribers/subscriberUnsubscribeFlow.js';
 import { createCampaignCreateFlow } from './campaigns/campaignCreateFlow.js';
-import { createCampaignScheduleFlow } from './campaigns/campaignScheduleFlow.js';
-import { createCampaignSendBatchFlow } from './campaigns/campaignSendBatchFlow.js';
+import { createCampaignScheduleFlow, buildCampaignScheduleFlow } from './campaigns/campaignScheduleFlow.js';
+import { createCampaignSendBatchFlow, buildCampaignSendBatchFlow } from './campaigns/campaignSendBatchFlow.js';
 export type FlowBuilder = (dependencies: BusinessFlowDependencies, terms?: (key: string) => string) => BusinessFlowChart;
 export type ActionFlowEntry = { readonly default: FlowBuilder; readonly variants?: Partial<Readonly<Record<BusinessType, FlowBuilder>>> };
 export type ActionFlowRegistry = Readonly<Record<string, ActionFlowEntry>>;
-const extra = (actionId: string): FlowBuilder => (dependencies, terms) => createBusinessOperationFlow(actionId, dependencies, `${actionId}: ${terms?.('storefront') ?? 'business operation'}`);
+const extraDescription = (actionId: string, terms?: (key: string) => string) =>
+  `${actionId}: ${terms?.('storefront') ?? 'business operation'}`;
+const extra = (actionId: string): FlowBuilder => (dependencies, terms) =>
+  buildOperationFlow(actionId, dependencies, extraDescription(actionId, terms));
 const DEFAULT_FLOWS: ActionFlowRegistry = {
   'create-product': { default: createProductCreateFlow }, 'update-product': { default: createProductUpdateFlow }, 'archive-product': { default: extra('archive-product') },
   'create-order': { default: createOrderCreateFlow }, 'process-payment': { default: extra('process-payment') },
@@ -31,6 +34,19 @@ const DEFAULT_FLOWS: ActionFlowRegistry = {
   'create-campaign': { default: createCampaignCreateFlow }, 'schedule-campaign': { default: createCampaignScheduleFlow }, 'send-campaign-batch': { default: createCampaignSendBatchFlow },
   'update-stock': { default: extra('update-stock') }, 'publish-storefront': { default: extra('publish-storefront') },
 };
+// Snapshot the built-in function identities before exposing registry entries.
+// Neither a custom builder nor a builder installed under another action receives the reporter.
+const builtIns = new Map(Object.entries(DEFAULT_FLOWS).map(([id, entry]) => [id, entry.default]));
+function buildObservedFlow(
+  deps: BusinessFlowDependencies, terms: Parameters<FlowBuilder>[1], capture: ProviderCapture,
+) {
+  switch (capture.actionId) {
+    case 'create-order': return buildOrderCreateFlow(deps, terms, capture);
+    case 'schedule-campaign': return buildCampaignScheduleFlow(deps, terms, capture);
+    case 'send-campaign-batch': return buildCampaignSendBatchFlow(deps, terms, capture);
+    default: return buildOperationFlow(capture.actionId, deps, extraDescription(capture.actionId, terms), capture);
+  }
+}
 export function resolveFlowBuilder(actionId: string, businessType?: BusinessType, registry: ActionFlowRegistry = DEFAULT_FLOWS): FlowBuilder | undefined { const entry = Object.hasOwn(registry, actionId) ? registry[actionId] : undefined; return businessType ? entry?.variants?.[businessType] ?? entry?.default : entry?.default; }
 export function resolveActionBranchId(actionId: string, businessType?: BusinessType, registry: ActionFlowRegistry = DEFAULT_FLOWS) { return businessType && registry[actionId]?.variants?.[businessType] ? `${actionId}:${businessType}` : actionId; }
 export function getRegisteredActionIds(registry: ActionFlowRegistry = DEFAULT_FLOWS) { return Object.freeze(Object.keys(registry)); }
@@ -60,7 +76,6 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
   const overrides = { ...options.operations };
   const termsForType = options.termsForType ?? terminology;
   const operations = createBusinessOperations(repo, options.providers, overrides);
-  const reserve = captureCause && !Object.hasOwn(overrides, 'create-order') ? operations['create-order'] : undefined;
   const registry = { ...DEFAULT_FLOWS, ...options.flowRegistry };
   const requests = new Map<string, BusinessRequest>(); const dependencies = (action: string) => ({ requests, operation: Object.hasOwn(operations, action) ? operations[action] : undefined });
   const build = (action: string, type?: BusinessType) => resolveFlowBuilder(action, type, registry)?.(dependencies(action), type ? termsForType(type) : undefined);
@@ -88,13 +103,14 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
       const builder = resolveFlowBuilder(action, type, registry)!;
       const deps = dependencies(action);
       const terms = type ? termsForType(type) : undefined;
-      const collector = captureCause && action === 'create-order' && builder === createOrderCreateFlow
-        ? serviceCollector() : undefined;
+      const provider = captureCause && isProviderAction(action) && builder === builtIns.get(action) ? action : undefined;
+      const collector = provider && serviceCollector();
       // Only the selected run's stage closes over the writer. The operation receiver
       // and the request store shared with other builders must never contain it.
-      const flow = collector
-        ? buildOrderCreateFlow(deps, terms, {
-          reporter: { observe: collector.observe, effect: collector.effect }, reserve, runtimeStageId: 'execute-operation',
+      const flow = provider && collector
+        ? buildObservedFlow(deps, terms, {
+          reporter: { observe: collector.observe, effect: collector.effect }, actionId: provider,
+          configured: Object.hasOwn(overrides, action) ? undefined : deps.operation, runtimeStageId: 'execute-operation',
         })
         : builder(deps, terms);
       const request: BusinessRequest = { input: requestInput, context: requestContext };
@@ -107,7 +123,7 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
           const executionSnapshot = executor.getSnapshot({ redact: true });
           let capture: CauseCapture | undefined;
           try { capture = causeCapture.snapshot(executionSnapshot); } catch { /* A missing observation cannot erase an authoritative receipt. */ }
-          const evidence = collector && serviceEvidence(collector, requestContext, executionSnapshot.runId, succeeded);
+          const evidence = provider && collector && serviceEvidence(collector, provider, requestContext, executionSnapshot.runId, succeeded);
           return { ...(evidence ? { evidence } : {}), manifest: manifest.getManifest(), narrative: executor.getNarrativeEntries().map(entry => entry.text), executionSnapshot, ...(capture ? { causeCapture: capture } : {}) };
         }
         catch { return { manifest: [], narrative: [], observationError: 'Execution recording is unavailable' }; }
