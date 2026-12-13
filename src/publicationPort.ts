@@ -63,10 +63,24 @@ export function parseBusinessPublicationCommand(raw: Readonly<Record<string, unk
 export function createPublicationOperation(port: BusinessPublicationPort): BusinessOperation {
   return providerBridge('publish-storefront', async (input, context, enter) => {
     const command = parseBusinessPublicationCommand(input);
+    const { expectedVersion } = command;
+    const expectedRevision = 'expectedRevision' in command ? command.expectedRevision : undefined;
+    const unitId = context.unitId;
     const publish = port.publish;
     if (typeof publish === 'function') enter?.();
     const receipt = await Reflect.apply(publish, port, [command, context]);
-    if (!receipt || receipt.config?.version !== command.expectedVersion + 1 || receipt.config.publication?.revision !== receipt.config.version || receipt.config.publication.storeId !== context.unitId || !text(receipt.traceRunId) || !text(receipt.config.publication.publishedAt) || !Number.isFinite(Date.parse(receipt.config.publication.publishedAt)) || ('expectedRevision' in command && receipt.source?.revision !== command.expectedRevision + 1)) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The publisher returned no matching committed revision');
-    return { acknowledgement: 'committed', output: { ...receipt.config.publication, traceRunId: receipt.traceRunId, ...(receipt.source ? { sourceRevision: receipt.source.revision } : {}) }, response: receipt };
+    const { config, source, traceRunId } = receipt ?? {};
+    const { version: committedVersion, publication } = config ?? {};
+    const { revision, storeId, publishedAt, ...extra } = publication ?? {};
+    const sourceRevision = source?.revision;
+    if (committedVersion !== expectedVersion + 1 || revision !== committedVersion || storeId !== unitId
+      || !text(traceRunId) || !text(publishedAt) || !Number.isFinite(Date.parse(publishedAt))
+      || (expectedRevision !== undefined && sourceRevision !== expectedRevision + 1)) {
+      throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The publisher returned no matching committed revision');
+    }
+    return {
+      acknowledgement: 'committed', response: receipt,
+      output: { ...extra, revision, storeId, publishedAt, traceRunId, ...(source ? { sourceRevision } : {}) },
+    };
   });
 }

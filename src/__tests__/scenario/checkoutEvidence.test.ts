@@ -21,7 +21,7 @@ describe.each(['executeAction', 'executeServiceFlow'] as const)('%s checkout res
       expect(result.evidence?.observations).toEqual([]);
       expect(result.evidence?.effects).toEqual([]);
     } else {
-      expect(result.causeCapture?.runId).toBeTruthy();
+      expect('causeCapture' in result && result.causeCapture?.runId).toBeTruthy();
       expect(result.evidence).toBeUndefined();
     }
   });
@@ -32,8 +32,8 @@ describe.each(['executeAction', 'executeServiceFlow'] as const)('%s checkout res
     const result = await platform[method](fixtureContext, 'create-order', validCheckout);
     expect(result.status).toBe('success');
     expect(reserve).toHaveBeenCalledOnce();
-    const capture = 'executionTrace' in result ? result.executionTrace?.causeCapture : result.causeCapture;
-    const snapshot = 'executionTrace' in result ? result.executionTrace?.executionSnapshot : result.executionSnapshot;
+    const capture = 'executionTrace' in result ? result.executionTrace?.causeCapture : 'causeCapture' in result ? result.causeCapture : undefined;
+    const snapshot = 'executionTrace' in result ? result.executionTrace?.executionSnapshot : 'executionSnapshot' in result ? result.executionSnapshot : undefined;
     const saved = JSON.parse(JSON.stringify(result.evidence ?? null));
     expect(capture?.runId).toBeTruthy();
     expect(snapshot).toMatchObject({ runId: capture?.runId, writeProvenance: 'reads-prefix' });

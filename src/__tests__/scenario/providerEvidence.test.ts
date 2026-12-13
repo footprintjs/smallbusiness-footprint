@@ -43,7 +43,7 @@ describe.each(['executeAction', 'executeServiceFlow'] as const)('%s provider evi
     expect(result.status).toBe('success');
     expect(call).toHaveBeenCalledOnce();
     expect(call).toHaveBeenCalledWith(input, expect.objectContaining(fixtureScope));
-    const capture = 'executionTrace' in result ? result.executionTrace?.causeCapture : result.causeCapture;
+    const capture = 'executionTrace' in result ? result.executionTrace?.causeCapture : 'causeCapture' in result ? result.causeCapture : undefined;
     const saved = JSON.parse(JSON.stringify(result.evidence ?? null));
     expect(capture?.runId).toBeTruthy();
     expect(validateExecutionEvidence(saved).valid).toBe(true);

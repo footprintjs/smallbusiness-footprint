@@ -131,7 +131,8 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
       const acknowledged = (observationError?: string): BusinessServiceResult => {
         const receipt = validateBusinessReceipt(request.receipt);
         const output = safeBusinessOutput(receipt.output);
-        return { status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...observed(true), ...(observationError ? { observationError } : {}), flowMeta: { ...meta(flow, action), snapshot: { output } }, ...(includeResponse && receipt.response !== undefined ? { response: receipt.response } : {}) };
+        const response = includeResponse ? receipt.response : undefined;
+        return { status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...observed(true), ...(observationError ? { observationError } : {}), flowMeta: { ...meta(flow, action), snapshot: { output } }, ...(response !== undefined ? { response } : {}) };
       };
       // Builders and executor setup can throw. Publish only for the guarded run.
       requests.set(ref, request);

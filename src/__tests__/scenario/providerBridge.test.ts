@@ -80,3 +80,27 @@ describe.each(['executeAction', 'executeServiceFlow'] as const)('%s typed provid
     });
   });
 });
+
+describe.each(['executeAction', 'executeServiceFlow'] as const)('%s immutable comparison targets', method => {
+  it.each(['inventory', 'publication'])('does not let a %s port rewrite its expected revision', async kind => {
+    const operations = {
+      'update-stock': createInventoryOperation({ async adjust(command) {
+        command.expectedRevision = 50;
+        return { productId: stock.productId, sku: stock.sku, inventoryRevision: 51, quantity: 0, reservedQuantity: 0 };
+      } }),
+      'publish-storefront': createPublicationOperation({ async publish(command) {
+        command.expectedVersion = 50;
+        return {
+          config: { version: 51, publication: { revision: 51, storeId: fixtureScope.unitId, publishedAt: '2030-01-01T00:00:00Z' } },
+          source: { revision: 3 }, traceRunId: 'unverified-child',
+        };
+      } }),
+    };
+    const shop = createFixturePlatform({ captureCause: true, operations });
+    const result = kind === 'inventory'
+      ? await shop[method](fixtureContext, 'update-stock', stock)
+      : await shop[method](fixtureContext, 'publish-storefront', activation);
+    expect(result.status).toBe('error');
+    expect(result.evidence?.effects).toEqual([expect.objectContaining({ kind, phase: 'unknown' })]);
+  });
+});

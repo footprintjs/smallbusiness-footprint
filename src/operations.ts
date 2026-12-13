@@ -56,8 +56,13 @@ export function safeBusinessOutput(value: Readonly<Record<string, unknown>>): Re
 export function validateBusinessReceipt(value: unknown): BusinessOperationReceipt {
   if (!value || typeof value !== 'object') throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned no authoritative acknowledgement');
   const receipt = value as Partial<BusinessOperationReceipt>;
-  if (!['committed', 'held', 'pending', 'scheduled', 'accepted'].includes(receipt.acknowledgement ?? '') || !receipt.output || typeof receipt.output !== 'object' || Array.isArray(receipt.output)) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned an invalid acknowledgement');
-  return receipt as BusinessOperationReceipt;
+  const { acknowledgement, output } = receipt;
+  if (!acknowledgement || !['committed', 'held', 'pending', 'scheduled', 'accepted'].includes(acknowledgement)
+    || !output || typeof output !== 'object' || Array.isArray(output)) {
+    throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned an invalid acknowledgement');
+  }
+  // Pin the validated envelope without opening an optional private response.
+  return { acknowledgement, output, get response() { return receipt.response; } };
 }
 export function createBusinessOperations(repo: BusinessRepository | undefined, providers: BusinessProviders = {}, overrides: BusinessOperations = {}): BusinessOperations {
   const base: Record<string, BusinessOperation> = repo ? {

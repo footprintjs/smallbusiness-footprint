@@ -11,10 +11,15 @@ export function createInventoryOperation(port: BusinessInventoryPort): BusinessO
     validateBusinessCommand('update-stock', input);
     if (typeof input.productId !== 'string' || !input.productId || typeof input.sku !== 'string' || !input.sku || typeof input.idempotencyKey !== 'string' || !input.idempotencyKey || !Number.isSafeInteger(input.quantityChange) || !Number.isSafeInteger(input.expectedRevision) || ((input.expectedRevision as number) < 0 || input.expectedRevision === Number.MAX_SAFE_INTEGER)) throw new BusinessOperationError('BUSINESS_INPUT_INVALID', 'Provide a stock command with its revision and idempotency key');
     const command = structuredClone(input) as BusinessInventoryCommand;
+    const { productId, sku, expectedRevision } = command;
     const adjust = port.adjust;
     if (typeof adjust === 'function') enter?.();
     const receipt = await Reflect.apply(adjust, port, [command, context]);
-    if (!receipt || receipt.productId !== command.productId || receipt.sku !== command.sku || receipt.inventoryRevision !== command.expectedRevision + 1 || !Number.isSafeInteger(receipt.quantity) || receipt.quantity < 0 || !Number.isSafeInteger(receipt.reservedQuantity) || receipt.reservedQuantity < 0) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The stock operation returned no matching committed revision');
-    return { acknowledgement: 'committed', output: { ...receipt, productId: command.productId } };
+    const { productId: confirmed, sku: item, inventoryRevision, quantity, reservedQuantity, ...extra } = receipt ?? {};
+    if (confirmed !== productId || item !== sku || inventoryRevision !== expectedRevision + 1
+      || !Number.isSafeInteger(quantity) || quantity < 0 || !Number.isSafeInteger(reservedQuantity) || reservedQuantity < 0) {
+      throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The stock operation returned no matching committed revision');
+    }
+    return { acknowledgement: 'committed', output: { ...extra, productId, sku, inventoryRevision, quantity, reservedQuantity } };
   });
 }

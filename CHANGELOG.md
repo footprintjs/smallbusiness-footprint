@@ -1,6 +1,7 @@
 # Unreleased
 
 - Pin Blueprint 2.1.0 and expose its direct action recorder deadline (`traceRecorderTimeoutMs`, default 250 ms). A slow recording does not reverse an acknowledged operation.
+- Require nonblank checkout identifiers and state. Compare inventory and publication receipts with the original request, even if a provider edits its command.
 - Register prepared service requests only for the guarded run so failed setup cannot retain private commands.
 - Add opt-in direct action cause capture and scoped observations for checkout, payments, campaigns, inventory and publication on direct actions and built-in services. Unconfirmed effects remain unknown.
 

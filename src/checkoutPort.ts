@@ -16,7 +16,16 @@ export function createCheckoutOperation(port: BusinessCheckoutPort): BusinessOpe
     const reserve = port.reserve;
     if (typeof reserve === 'function') enter?.();
     const receipt = await Reflect.apply(reserve, port, [command, context]);
-    if (!receipt?.orderId || !receipt.attemptId || !receipt.traceRunId || !['HELD', 'COMMITTED', 'RELEASED'].includes(receipt.reservationState) || (receipt.reservationState === 'COMMITTED' && receipt.state !== 'PAID')) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The checkout returned no matching durable identity');
-    return { acknowledgement: receipt.reservationState === 'COMMITTED' ? 'committed' : receipt.reservationState === 'HELD' ? 'held' : 'accepted', output: { orderId: receipt.orderId, attemptId: receipt.attemptId, state: receipt.state, reservationState: receipt.reservationState, traceRunId: receipt.traceRunId }, response: receipt };
+    // Use exactly the fields checked here, even for a host object with getters.
+    const { orderId, attemptId, traceRunId, state, reservationState } = receipt ?? {};
+    if (![orderId, attemptId, traceRunId, state].every(value => typeof value === 'string' && value.trim().length > 0)
+      || !['HELD', 'COMMITTED', 'RELEASED'].includes(reservationState)
+      || (reservationState === 'COMMITTED' && state !== 'PAID')) {
+      throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The checkout returned no matching durable identity');
+    }
+    return {
+      acknowledgement: reservationState === 'COMMITTED' ? 'committed' : reservationState === 'HELD' ? 'held' : 'accepted',
+      output: { orderId, attemptId, state, reservationState, traceRunId }, response: receipt,
+    };
   });
 }
