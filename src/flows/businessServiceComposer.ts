@@ -1,3 +1,5 @@
+import type { ExecutionEvidence } from 'footprint-blueprint/actions';
+import { serviceCollector, serviceEvidence } from '../checkoutEvidence.js';
 import { randomUUID } from 'node:crypto';
 import { createTenantContext } from 'footprint-blueprint/tenancy';
 import { immutableValue } from 'footprint-blueprint/features';
@@ -46,15 +48,19 @@ export function buildActionDispatch(actionId: string, type: BusinessType, depend
 }
 export type ServiceDescription = { readonly actionId: string; readonly description: string; readonly stages: readonly { name: string; id: string; description: string }[] };
 export type BuiltServiceFlow = { readonly flow: BusinessFlowChart; readonly flowMeta: { flowId: string; description: string; stageDescriptions: Record<string, string>; buildTimeStructure: unknown } };
-export type BusinessServiceResult = { readonly status: 'success' | 'error'; readonly acknowledgement?: BusinessAcknowledgement; readonly observationError?: string; readonly result?: Record<string, unknown>; readonly error?: string; readonly code?: string; readonly manifest: ReturnType<ManifestFlowRecorder['getManifest']>; readonly narrative: readonly string[]; readonly flowMeta?: BuiltServiceFlow['flowMeta'] & { snapshot?: Record<string, unknown> }; readonly executionSnapshot?: unknown; readonly causeCapture?: CauseCapture; readonly response?: unknown };
+export type BusinessServiceResult = { readonly status: 'success' | 'error'; readonly acknowledgement?: BusinessAcknowledgement; readonly observationError?: string; readonly result?: Record<string, unknown>; readonly error?: string; readonly code?: string; readonly manifest: ReturnType<ManifestFlowRecorder['getManifest']>; readonly narrative: readonly string[]; readonly flowMeta?: BuiltServiceFlow['flowMeta'] & { snapshot?: Record<string, unknown> }; readonly executionSnapshot?: unknown; readonly causeCapture?: CauseCapture; readonly evidence?: ExecutionEvidence; readonly response?: unknown };
 export type PreparedBusinessOperation = { input: Record<string, unknown>; context: BusinessOperationContext };
-export type BusinessServiceOptions = { readonly scope?: BusinessScope; readonly providers?: BusinessProviders; readonly operations?: BusinessOperations; readonly flowRegistry?: ActionFlowRegistry; readonly termsForType?: BusinessTermResolver; readonly prepare?: (actionId: string, input: Record<string, unknown>, context: BusinessFlowContext) => Promise<PreparedBusinessOperation>; readonly includeResponse?: boolean };
+export type BusinessServiceOptions = { readonly captureCause?: boolean; readonly scope?: BusinessScope; readonly providers?: BusinessProviders; readonly operations?: BusinessOperations; readonly flowRegistry?: ActionFlowRegistry; readonly termsForType?: BusinessTermResolver; readonly prepare?: (actionId: string, input: Record<string, unknown>, context: BusinessFlowContext) => Promise<PreparedBusinessOperation>; readonly includeResponse?: boolean };
 export type BusinessServiceRegistry = { getFlow(actionId: string): BusinessFlowChart | undefined; getTypedFlow(actionId: string, type: BusinessType): BusinessFlowChart | undefined; serviceIds(): readonly string[]; executeService(actionId: string, input: Record<string, unknown>, context: BusinessFlowContext): Promise<BusinessServiceResult>; buildServiceFlow(actionId: string, context: BusinessFlowContext): BuiltServiceFlow | undefined; describeService(actionId: string, type?: BusinessType): ServiceDescription | undefined; describeAllServices(type?: BusinessType): readonly ServiceDescription[] };
 export function createBusinessServiceRegistry(repo: BusinessRepository | undefined, options: BusinessServiceOptions = {}): BusinessServiceRegistry {
   const scope = options.scope ? Object.freeze({ ...options.scope }) : undefined;
   const includeResponse = options.includeResponse === true;
+  const captureCause = options.captureCause === true;
+  const overrides = options.operations;
   const termsForType = options.termsForType ?? terminology;
-  const operations = createBusinessOperations(repo, options.providers, options.operations); const registry = { ...DEFAULT_FLOWS, ...options.flowRegistry };
+  const operations = createBusinessOperations(repo, options.providers, overrides);
+  const reserve = captureCause && !Object.hasOwn(overrides ?? {}, 'create-order') ? operations['create-order'] : undefined;
+  const registry = { ...DEFAULT_FLOWS, ...options.flowRegistry };
   const requests = new Map<string, BusinessRequest>(); const dependencies = (action: string) => ({ requests, operation: Object.hasOwn(operations, action) ? operations[action] : undefined });
   const build = (action: string, type?: BusinessType) => resolveFlowBuilder(action, type, registry)?.(dependencies(action), type ? termsForType(type) : undefined);
   const meta = (flow: BusinessFlowChart, flowId: string) => ({ flowId, description: flow.description, stageDescriptions: Object.fromEntries(flow.stageDescriptions), buildTimeStructure: flow.buildTimeStructure });
@@ -74,32 +80,48 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
       let prepared: PreparedBusinessOperation;
       try { assertBusinessScope(scope, context); if (!options.prepare) throw new BusinessOperationError('BUSINESS_UNSUPPORTED', 'A trusted authorization and validation boundary is required'); prepared = await options.prepare(action, input, context); assertBusinessScope(scope, prepared.context); }
       catch (error) { return { status: 'error', error: error instanceof BusinessOperationError ? safeBusinessFailure(error, action).message : 'Action authorization or input validation failed', code: error instanceof BusinessOperationError ? error.code : 'BUSINESS_INPUT_INVALID', manifest: [], narrative: [] }; }
-      const ref = randomUUID(); const request: BusinessRequest = { input: structuredClone(prepared.input), context: Object.freeze({ ...prepared.context }) }; requests.set(ref, request);
-      const flow = build(action, prepared.context.businessType)!; const manifest = new ManifestFlowRecorder(); const causeCapture = createCauseCapture();
+      const ref = randomUUID();
+      const requestInput = structuredClone(prepared.input);
+      const requestContext = Object.freeze({ ...prepared.context });
+      const type = requestContext.businessType;
+      const builder = resolveFlowBuilder(action, type, registry)!;
+      const flow = builder(dependencies(action), type ? termsForType(type) : undefined);
+      const collector = captureCause && action === 'create-order' && builder === createOrderCreateFlow
+        ? serviceCollector() : undefined;
+      const request: BusinessRequest = {
+        input: requestInput, context: requestContext,
+        ...(collector ? { checkout: {
+          reporter: { observe: collector.observe, effect: collector.effect }, reserve, runtimeStageId: 'execute-operation',
+        } } : {}),
+      };
+      const manifest = new ManifestFlowRecorder(); const causeCapture = createCauseCapture();
       const executor = new FlowChartExecutor(flow, { initialContext: { input: { requestRef: ref } }, scopeFactory: (ctx, name, args, env) => new ScopeFacade(ctx, name, args, env), readTracking: 'summary', writeTracking: 'summary', commitValues: 'full', writeProvenance: 'reads-prefix' });
       executor.enableNarrative(); executor.attachFlowRecorder(manifest); executor.attachFlowRecorder(causeCapture.recorder); executor.setRedactionPolicy({ keys: ['input'], patterns: [/email|token|shipping|secret|password|response|url/i] });
-      const observed = () => {
+      const observed = (succeeded: boolean) => {
         // Export/recording is observational: it must not erase a provider's acknowledgement.
         try {
           const executionSnapshot = executor.getSnapshot({ redact: true });
           let capture: CauseCapture | undefined;
           try { capture = causeCapture.snapshot(executionSnapshot); } catch { /* A missing observation cannot erase an authoritative receipt. */ }
-          return { manifest: manifest.getManifest(), narrative: executor.getNarrativeEntries().map(entry => entry.text), executionSnapshot, ...(capture ? { causeCapture: capture } : {}) };
+          const evidence = collector && serviceEvidence(collector, requestContext, executionSnapshot.runId, succeeded);
+          return { ...(evidence ? { evidence } : {}), manifest: manifest.getManifest(), narrative: executor.getNarrativeEntries().map(entry => entry.text), executionSnapshot, ...(capture ? { causeCapture: capture } : {}) };
         }
         catch { return { manifest: [], narrative: [], observationError: 'Execution recording is unavailable' }; }
       };
       const acknowledged = (observationError?: string): BusinessServiceResult => {
         const receipt = validateBusinessReceipt(request.receipt);
         const output = safeBusinessOutput(receipt.output);
-        return { status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...observed(), ...(observationError ? { observationError } : {}), flowMeta: { ...meta(flow, action), snapshot: { output } }, ...(includeResponse && receipt.response !== undefined ? { response: receipt.response } : {}) };
+        return { status: 'success', acknowledgement: receipt.acknowledgement, result: output, ...observed(true), ...(observationError ? { observationError } : {}), flowMeta: { ...meta(flow, action), snapshot: { output } }, ...(includeResponse && receipt.response !== undefined ? { response: receipt.response } : {}) };
       };
+      // Builders and executor setup can throw. Publish only for the guarded run.
+      requests.set(ref, request);
       try { await executor.run(); return acknowledged(); }
       catch (error) {
         if (request.receipt) {
           try { return acknowledged('The operation was acknowledged; subsequent observation failed'); }
           catch { /* An invalid receipt never authorizes a success result. */ }
         }
-        return { status: 'error', code: error instanceof BusinessOperationError ? error.code : 'BUSINESS_OPERATION_FAILED', error: safeBusinessFailure(error, action).message, ...observed(), flowMeta: meta(flow, action) };
+        return { status: 'error', code: error instanceof BusinessOperationError ? error.code : 'BUSINESS_OPERATION_FAILED', error: safeBusinessFailure(error, action).message, ...observed(false), flowMeta: meta(flow, action) };
       }
       finally { requests.delete(ref); }
     },

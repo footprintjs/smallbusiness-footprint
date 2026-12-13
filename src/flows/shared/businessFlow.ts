@@ -1,9 +1,10 @@
 import { flowChart } from 'footprintjs';
 import type { FlowChart } from 'footprintjs';
 import type { ScopeFacade } from 'footprintjs/advanced';
+import { invokeCheckout, type CheckoutCapture } from '../../checkoutEvidence.js';
 import { BusinessOperationError, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../../operations.js';
 import type { BusinessOperation, BusinessOperationContext, BusinessOperationReceipt } from '../../operations.js';
-export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt };
+export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt; checkout?: CheckoutCapture };
 export type BusinessRequestStore = { get(ref: string): BusinessRequest | undefined };
 export type BusinessFlowDependencies = { operation?: BusinessOperation; requests: BusinessRequestStore };
 export type BusinessFlowChart = FlowChart<unknown, ScopeFacade>;
@@ -22,7 +23,11 @@ export function createBusinessOperationFlow(actionId: string, dependencies: Busi
   }, 'validate-command', { description })
     .addFunction('Execute-Operation', async scope => {
       const ctx = request(scope);
-      try { ctx.receipt = validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context)); }
+      try {
+        ctx.receipt = actionId === 'create-order' && ctx.checkout
+          ? await invokeCheckout(dependencies.operation!, ctx.input, ctx.context, ctx.checkout, dependencies)
+          : validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context));
+      }
       catch (error) { throw safeBusinessFailure(error, actionId); }
       scope.setValue('acknowledgement', ctx.receipt.acknowledgement);
     }, 'execute-operation', 'Invoke the configured authoritative application operation')

@@ -71,7 +71,14 @@ For migration and provider contracts, see [docs/INTEGRATION.md](docs/INTEGRATION
 
 ## Shared receipt boundary
 
-Direct `executeAction` calls use Blueprint and can return shared execution evidence. Recorded `executeServiceFlow` calls retain their own SDK snapshot/manifest/narrative path and do not automatically supply common observation/effect receipts. A host may report explicit shared facts at its application `createPlatform` publication boundary while keeping its original publication workflow recording. Applications choose safe reported fields and remain responsible for authoritative transactions and receipt storage.
+Direct `executeAction` calls use Blueprint. Recorded `executeServiceFlow` calls keep their existing native snapshot, manifest, narrative and cause capture.
+
+Set `captureCause: true` on the trusted `createBusinessPlatform` configuration to enable Blueprint cause capture on direct actions. This option also adds metadata-only checkout observations to `result.evidence` on direct actions and the built-in `create-order` service. A standalone service registry accepts the same flag. The option defaults to off. Customer commands cannot enable it.
+
+- The reservation boundary is `providers.checkout.reserve` or the port invoked by `createCheckoutOperation`. The local call records `checkout` / `reserve` at `execute-action` or `execute-operation` under the current run and store scope.
+- Phase `acknowledged` means the port returned a valid business receipt. Check its acknowledgement separately. A held or pending reservation cannot prove a charge or customer delivery. Missing, rejected or invalid replies leave the effect `unknown`.
+- A call that never starts supplies no reservation evidence. Opaque overrides and custom service flows require their own observations. The new evidence excludes provider payloads, errors and child identifiers. A returned `traceRunId` alone cannot establish a nested causal link.
+- Applications own authoritative transactions and receipt storage. Shared evidence is observational. Missing capture never authorizes a retry.
 
 ## Shipping adapter extension
 

@@ -1,3 +1,8 @@
+# Unreleased
+
+- Register prepared service requests only for the guarded run so failed setup cannot retain private commands.
+- Add opt-in direct action cause capture and scoped checkout reservation evidence for actions and built-in services. Unconfirmed effects remain unknown.
+
 # 2.1.0 — 2026-11-27
 
 - Add owner runbooks with a recorded read-only finding, a native approval checkpoint, and one scoped, idempotent action port.
