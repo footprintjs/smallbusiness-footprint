@@ -1,4 +1,4 @@
-# Unreleased
+# 2.2.0 — 2026-12-13
 
 - Pin Blueprint 2.1.0 and expose its direct action recorder deadline (`traceRecorderTimeoutMs`, default 250 ms). A slow recording does not reverse an acknowledged operation.
 - Require nonblank checkout identifiers and state. Compare inventory and publication receipts with the original request, even if a provider edits its command.

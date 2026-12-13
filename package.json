@@ -1,6 +1,6 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "TypeScript commerce workflows and business profiles on Blueprint: scoped actions, shipping, after-sales and retained operation evidence.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
