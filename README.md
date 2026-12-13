@@ -4,11 +4,11 @@ For backend developers connecting configurable commerce workflows to their own s
 
 [Release-kit quickstart](docs/QUICKSTART.md) · [Integration contracts](docs/INTEGRATION.md) · [Guarantees and ownership](#guarantees-and-ownership)
 
-**This checkout** requires `footprint-blueprint@2.1.0`, `footprintjs@14.3.0`, `foottrace@2.3.2` and Zod on Node 24.15–24.x. The checkout uses a development copy of the published Blueprint 2.1.0 archive. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
+**Version 2.2.0** requires `footprint-blueprint@2.1.0`, `footprintjs@14.3.0`, `foottrace@2.3.2` and Zod on Node 24.15–24.x. The checkout uses a development copy of the published Blueprint 2.1.0 archive. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
 
 SMB is optional. Framework-only applications use Blueprint directly; commerce consumers can install SMB and its declared dependencies are installed automatically. Within Blueprint, focused subpaths select runtime entry graphs and dynamic `import()` provides loading on demand. Ordinary dependency downloads still occur at package installation.
 
-Use the [release-kit quickstart](docs/QUICKSTART.md) to run reduced booking and publication examples from included tarballs. See the [changelog](CHANGELOG.md) for the packaging migration.
+Use the [release-kit quickstart](docs/QUICKSTART.md) to run the bundled booking and publication examples. See the [changelog](CHANGELOG.md) for the packaging migration.
 
 A commerce configuration and operation library built on footprint-blueprint and FootPrint 14. It supplies seven modules, two example business profiles, terminology, strict action schemas, scoped execution and recorded operation charts. Applications supply storage and authoritative business implementations.
 
