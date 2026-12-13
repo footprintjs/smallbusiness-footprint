@@ -4,11 +4,17 @@ import type { ScopeFacade } from 'footprintjs/advanced';
 import { invokeCheckout, type CheckoutCapture } from '../../checkoutEvidence.js';
 import { BusinessOperationError, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../../operations.js';
 import type { BusinessOperation, BusinessOperationContext, BusinessOperationReceipt } from '../../operations.js';
-export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt; checkout?: CheckoutCapture };
+export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt };
 export type BusinessRequestStore = { get(ref: string): BusinessRequest | undefined };
 export type BusinessFlowDependencies = { operation?: BusinessOperation; requests: BusinessRequestStore };
 export type BusinessFlowChart = FlowChart<unknown, ScopeFacade>;
 export function createBusinessOperationFlow(actionId: string, dependencies: BusinessFlowDependencies, description = actionId): BusinessFlowChart {
+  return buildOperationFlow(actionId, dependencies, description);
+}
+
+export function buildOperationFlow(
+  actionId: string, dependencies: BusinessFlowDependencies, description: string, checkout?: CheckoutCapture,
+): BusinessFlowChart {
   const request = (scope: ScopeFacade) => {
     const input = scope.getValue('input') as { requestRef?: string } | undefined;
     const ctx = input?.requestRef ? dependencies.requests.get(input.requestRef) : undefined;
@@ -24,8 +30,8 @@ export function createBusinessOperationFlow(actionId: string, dependencies: Busi
     .addFunction('Execute-Operation', async scope => {
       const ctx = request(scope);
       try {
-        ctx.receipt = actionId === 'create-order' && ctx.checkout
-          ? await invokeCheckout(dependencies.operation!, ctx.input, ctx.context, ctx.checkout, dependencies)
+        ctx.receipt = actionId === 'create-order' && checkout
+          ? await invokeCheckout(dependencies.operation!, ctx.input, ctx.context, checkout, dependencies)
           : validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context));
       }
       catch (error) { throw safeBusinessFailure(error, actionId); }

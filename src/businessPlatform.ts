@@ -43,10 +43,11 @@ export function createBusinessPlatform(config: BusinessPlatformConfig): Business
     const resolved = resolveProfileConfig(registry, businessType(type)).terminology;
     return (key: string) => resolved[key] ?? businessTerminology[key as keyof typeof businessTerminology]?.default ?? key;
   };
-  const overrides = config.operations;
+  // Use one snapshot for both dispatch and attribution, even with accessor-backed overrides.
+  const overrides = { ...config.operations };
   const operations = createBusinessOperations(config.repository, config.providers, overrides);
   const captureCause = config.captureCause === true;
-  const reserve = captureCause && !Object.hasOwn(overrides ?? {}, 'create-order') ? operations['create-order'] : undefined;
+  const reserve = captureCause && !Object.hasOwn(overrides, 'create-order') ? operations['create-order'] : undefined;
   const handlers: Record<string, ActionHandler> = {};
   for (const [actionId, operation] of Object.entries(operations)) if (operation) handlers[actionId] = async (_actionId, input, context, reporter) => {
     assertBusinessScope(scope, { tenantId: context.tenantId ?? '', unitId: context.unitId, ...(context.campusId ? { campusId: context.campusId } : {}) });

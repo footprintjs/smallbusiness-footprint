@@ -14,7 +14,7 @@ import { createBusinessOperationFlow } from './shared/businessFlow.js';
 import type { BusinessFlowChart, BusinessFlowDependencies, BusinessRequest } from './shared/businessFlow.js';
 import { createProductCreateFlow } from './catalog/productCreateFlow.js';
 import { createProductUpdateFlow } from './catalog/productUpdateFlow.js';
-import { createOrderCreateFlow } from './orders/orderCreateFlow.js';
+import { buildOrderCreateFlow, createOrderCreateFlow } from './orders/orderCreateFlow.js';
 import { createSubscriberCreateFlow } from './subscribers/subscriberCreateFlow.js';
 import { createSubscriberUnsubscribeFlow } from './subscribers/subscriberUnsubscribeFlow.js';
 import { createCampaignCreateFlow } from './campaigns/campaignCreateFlow.js';
@@ -56,10 +56,11 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
   const scope = options.scope ? Object.freeze({ ...options.scope }) : undefined;
   const includeResponse = options.includeResponse === true;
   const captureCause = options.captureCause === true;
-  const overrides = options.operations;
+  // Use one snapshot for both dispatch and attribution, even with accessor-backed overrides.
+  const overrides = { ...options.operations };
   const termsForType = options.termsForType ?? terminology;
   const operations = createBusinessOperations(repo, options.providers, overrides);
-  const reserve = captureCause && !Object.hasOwn(overrides ?? {}, 'create-order') ? operations['create-order'] : undefined;
+  const reserve = captureCause && !Object.hasOwn(overrides, 'create-order') ? operations['create-order'] : undefined;
   const registry = { ...DEFAULT_FLOWS, ...options.flowRegistry };
   const requests = new Map<string, BusinessRequest>(); const dependencies = (action: string) => ({ requests, operation: Object.hasOwn(operations, action) ? operations[action] : undefined });
   const build = (action: string, type?: BusinessType) => resolveFlowBuilder(action, type, registry)?.(dependencies(action), type ? termsForType(type) : undefined);
@@ -85,15 +86,18 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
       const requestContext = Object.freeze({ ...prepared.context });
       const type = requestContext.businessType;
       const builder = resolveFlowBuilder(action, type, registry)!;
-      const flow = builder(dependencies(action), type ? termsForType(type) : undefined);
+      const deps = dependencies(action);
+      const terms = type ? termsForType(type) : undefined;
       const collector = captureCause && action === 'create-order' && builder === createOrderCreateFlow
         ? serviceCollector() : undefined;
-      const request: BusinessRequest = {
-        input: requestInput, context: requestContext,
-        ...(collector ? { checkout: {
+      // Only the selected run's stage closes over the writer. The operation receiver
+      // and the request store shared with other builders must never contain it.
+      const flow = collector
+        ? buildOrderCreateFlow(deps, terms, {
           reporter: { observe: collector.observe, effect: collector.effect }, reserve, runtimeStageId: 'execute-operation',
-        } } : {}),
-      };
+        })
+        : builder(deps, terms);
+      const request: BusinessRequest = { input: requestInput, context: requestContext };
       const manifest = new ManifestFlowRecorder(); const causeCapture = createCauseCapture();
       const executor = new FlowChartExecutor(flow, { initialContext: { input: { requestRef: ref } }, scopeFactory: (ctx, name, args, env) => new ScopeFacade(ctx, name, args, env), readTracking: 'summary', writeTracking: 'summary', commitValues: 'full', writeProvenance: 'reads-prefix' });
       executor.enableNarrative(); executor.attachFlowRecorder(manifest); executor.attachFlowRecorder(causeCapture.recorder); executor.setRedactionPolicy({ keys: ['input'], patterns: [/email|token|shipping|secret|password|response|url/i] });
