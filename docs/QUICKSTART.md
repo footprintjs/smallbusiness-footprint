@@ -2,9 +2,11 @@
 
 The release kit includes a small booking example and a publication example. They teach the application integration patterns with local fixtures, rather than requiring the full applications or their hosting infrastructure.
 
-## Version 2.0.0
+<a id="version-200"></a>
 
-The checkout declares Blueprint 2.0.0, FootPrint 14.3.0 and Foottrace 2.3.2. Its pnpm workspace uses the reviewed Blueprint 2.0.0 release archive in `vendor/`, the same bytes npm serves (SHA-256 `c81ec8d8c93b3424993c5854eb98bf4a2adec3dad028c34d1b136a0bcc3cd0ca`). The npm package declares exact numeric versions and excludes the development archive.
+## Current checkout
+
+The checkout declares Blueprint 2.1.0, FootPrint 14.3.0 and Foottrace 2.3.2. Its pnpm workspace uses the reviewed Blueprint 2.1.0 release archive in `vendor/`, the same bytes npm serves (SHA-256 `07c81207142d65eea59673401b9456a2672813045c8cb4b65dfac95980f87840`). The npm package declares exact numeric versions and excludes the development archive.
 
 Run these commands from the checkout with Node 24.15–24.x and pnpm 12.11.2.
 

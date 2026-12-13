@@ -1,6 +1,7 @@
 import { flowChart } from 'footprintjs';
 import type { FlowChart } from 'footprintjs';
 import type { ScopeFacade } from 'footprintjs/advanced';
+import { invokeProvider, type ProviderCapture } from '../../providerEvidence.js';
 import { BusinessOperationError, safeBusinessOutput, validateBusinessReceipt, safeBusinessFailure } from '../../operations.js';
 import type { BusinessOperation, BusinessOperationContext, BusinessOperationReceipt } from '../../operations.js';
 export type BusinessRequest = { input: Record<string, unknown>; context: BusinessOperationContext; receipt?: BusinessOperationReceipt };
@@ -8,6 +9,12 @@ export type BusinessRequestStore = { get(ref: string): BusinessRequest | undefin
 export type BusinessFlowDependencies = { operation?: BusinessOperation; requests: BusinessRequestStore };
 export type BusinessFlowChart = FlowChart<unknown, ScopeFacade>;
 export function createBusinessOperationFlow(actionId: string, dependencies: BusinessFlowDependencies, description = actionId): BusinessFlowChart {
+  return buildOperationFlow(actionId, dependencies, description);
+}
+
+export function buildOperationFlow(
+  actionId: string, dependencies: BusinessFlowDependencies, description: string, capture?: ProviderCapture,
+): BusinessFlowChart {
   const request = (scope: ScopeFacade) => {
     const input = scope.getValue('input') as { requestRef?: string } | undefined;
     const ctx = input?.requestRef ? dependencies.requests.get(input.requestRef) : undefined;
@@ -22,7 +29,11 @@ export function createBusinessOperationFlow(actionId: string, dependencies: Busi
   }, 'validate-command', { description })
     .addFunction('Execute-Operation', async scope => {
       const ctx = request(scope);
-      try { ctx.receipt = validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context)); }
+      try {
+        ctx.receipt = capture && capture.actionId === actionId
+          ? await invokeProvider(dependencies.operation!, ctx.input, ctx.context, capture, dependencies)
+          : validateBusinessReceipt(await dependencies.operation!(ctx.input, ctx.context));
+      }
       catch (error) { throw safeBusinessFailure(error, actionId); }
       scope.setValue('acknowledgement', ctx.receipt.acknowledgement);
     }, 'execute-operation', 'Invoke the configured authoritative application operation')

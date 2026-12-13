@@ -14,6 +14,28 @@ export type BusinessProviders = {
   readonly inventory?: { adjust: BusinessOperation };
   readonly publication?: { publish: BusinessOperation };
 };
+type ProviderMethod = {
+  [K in keyof BusinessProviders]-?: { kind: K; operation: keyof NonNullable<BusinessProviders[K]> }
+}[keyof BusinessProviders];
+
+// Dispatch and evidence use the same trusted mapping. A callback can serve multiple ports.
+const providerPorts = {
+  'create-order': { kind: 'checkout', operation: 'reserve' },
+  'process-payment': { kind: 'payments', operation: 'start' },
+  'schedule-campaign': { kind: 'campaigns', operation: 'schedule' },
+  'send-campaign-batch': { kind: 'campaigns', operation: 'sendBatch' },
+  'update-stock': { kind: 'inventory', operation: 'adjust' },
+  'publish-storefront': { kind: 'publication', operation: 'publish' },
+} as const satisfies Record<string, ProviderMethod>;
+
+export type ProviderAction = keyof typeof providerPorts;
+export function isProviderAction(action: string): action is ProviderAction {
+  return Object.hasOwn(providerPorts, action);
+}
+export function providerMethod(action: ProviderAction): ProviderMethod {
+  return providerPorts[action];
+}
+
 export class BusinessOperationError extends Error {
   constructor(readonly code: 'BUSINESS_UNSUPPORTED' | 'BUSINESS_SCOPE_MISMATCH' | 'BUSINESS_INPUT_INVALID' | 'BUSINESS_OPERATION_FAILED' | 'BUSINESS_RECEIPT_INVALID', message: string) { super(message); this.name = 'BusinessOperationError'; }
 }
@@ -34,8 +56,13 @@ export function safeBusinessOutput(value: Readonly<Record<string, unknown>>): Re
 export function validateBusinessReceipt(value: unknown): BusinessOperationReceipt {
   if (!value || typeof value !== 'object') throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned no authoritative acknowledgement');
   const receipt = value as Partial<BusinessOperationReceipt>;
-  if (!['committed', 'held', 'pending', 'scheduled', 'accepted'].includes(receipt.acknowledgement ?? '') || !receipt.output || typeof receipt.output !== 'object' || Array.isArray(receipt.output)) throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned an invalid acknowledgement');
-  return receipt as BusinessOperationReceipt;
+  const { acknowledgement, output } = receipt;
+  if (!acknowledgement || !['committed', 'held', 'pending', 'scheduled', 'accepted'].includes(acknowledgement)
+    || !output || typeof output !== 'object' || Array.isArray(output)) {
+    throw new BusinessOperationError('BUSINESS_RECEIPT_INVALID', 'The operation returned an invalid acknowledgement');
+  }
+  // Pin the validated envelope without opening an optional private response.
+  return { acknowledgement, output, get response() { return receipt.response; } };
 }
 export function createBusinessOperations(repo: BusinessRepository | undefined, providers: BusinessProviders = {}, overrides: BusinessOperations = {}): BusinessOperations {
   const base: Record<string, BusinessOperation> = repo ? {
@@ -46,8 +73,11 @@ export function createBusinessOperations(repo: BusinessRepository | undefined, p
     'unsubscribe': async input => { const value = await repo.unsubscribeByToken(String(input.token)); return { acknowledgement: 'committed', output: { status: value.status } }; },
     'create-campaign': async input => { const value = await repo.createCampaign({ ...input, label: typeof input.label === 'string' ? input.label : 'Untitled Campaign' } as Parameters<BusinessRepository['createCampaign']>[0]); return { acknowledgement: 'committed', output: { campaignId: value.campaignId, status: value.status } }; },
   } : {};
-  const configured = { 'create-order': providers.checkout?.reserve, 'process-payment': providers.payments?.start, 'schedule-campaign': providers.campaigns?.schedule, 'send-campaign-batch': providers.campaigns?.sendBatch, 'update-stock': providers.inventory?.adjust, 'publish-storefront': providers.publication?.publish };
-  for (const [key, handler] of Object.entries(configured)) if (handler) base[key] = handler;
+  for (const [action, { kind, operation }] of Object.entries(providerPorts)) {
+    const port: Readonly<Partial<Record<string, BusinessOperation>>> | undefined = providers[kind];
+    const handler = port?.[operation];
+    if (handler) base[action] = handler;
+  }
   return { ...base, ...overrides };
 }
 
