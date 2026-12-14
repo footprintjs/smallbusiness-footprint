@@ -1,6 +1,6 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "3.0.0-rc.0",
+  "version": "3.0.0",
   "description": "TypeScript commerce workflows and business profiles on Blueprint: scoped actions, shipping, after-sales and retained operation evidence.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -97,8 +97,7 @@
   },
   "publishConfig": {
     "access": "public",
-    "registry": "https://registry.npmjs.org/",
-    "tag": "next"
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "typescript",
