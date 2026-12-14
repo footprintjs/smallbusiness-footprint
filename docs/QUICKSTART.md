@@ -6,7 +6,7 @@ The release kit includes a small booking example and a publication example. They
 
 ## Current checkout
 
-The checkout declares Blueprint 2.1.0, FootPrint 14.3.0 and Foottrace 2.3.2. Its pnpm workspace uses the reviewed Blueprint 2.1.0 release archive in `vendor/`, the same bytes npm serves (SHA-256 `07c81207142d65eea59673401b9456a2672813045c8cb4b65dfac95980f87840`). The npm package declares exact numeric versions and excludes the development archive.
+Upgrade Blueprint to 3.0.0, FootPrint to 14.11.0 and Foottrace to 3.3.1 together. Regenerate your lockfile. Confirm the host, commerce library and Blueprint use the same physical engine and reader. Try a saved checkout with both complete and missing evidence before enabling new writes. Keep a newer or unsupported record unknown. The workspace pins a checked Blueprint archive in `vendor/` for development. The public package excludes that file and uses exact numeric dependencies.
 
 Run these commands from the checkout with Node 24.15–24.x and pnpm 12.11.2.
 
@@ -60,4 +60,4 @@ The sibling Blueprint repository contains the release runbook in `docs/RELEASE.m
 
 ## Source CI and release approval
 
-Ordinary source CI checks a packed candidate against this checkout's complete manifest, trusted package/publisher identity, a stable source version, exact portable stable dependencies, required documentation and declared main/type/export files. New source versions and dependencies can pass these checks without altering historical immutable release approval. This produces a `checked-source-package` artifact; passing source checks does not approve an npm release. Explicit publication still requires the unchanged reviewed archive hashes in both verification and the main-only OIDC publisher. A changed candidate is refused for publication until it receives a separate exact-byte review. No source check updates the approved archive record or publishes a package.
+Ordinary source CI checks a packed candidate against this checkout's complete manifest, trusted package/publisher identity, a stable version or a major preview explicitly marked for `next`, exact portable stable dependencies, required documentation and declared main/type/export files. New source versions and dependencies can pass these checks without altering historical immutable release approval. This produces a `checked-source-package` artifact; passing source checks does not approve an npm release. Explicit publication still requires the unchanged reviewed archive hashes in both verification and the main-only OIDC publisher. A changed candidate is refused for publication until it receives a separate exact-byte review. No source check updates the approved archive record or publishes a package.

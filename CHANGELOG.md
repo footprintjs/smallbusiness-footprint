@@ -1,3 +1,7 @@
+# 3.0.0 — 2026-12-14
+
+- Migration: Upgrade to Blueprint 3.0.0, footprintjs 14.11.0 and foottrace 3.3.1 as a set. Confirm one shared engine and reader before enabling new recordings.
+
 # 2.2.0 — 2026-12-13
 
 - Pin Blueprint 2.1.0 and expose its direct action recorder deadline (`traceRecorderTimeoutMs`, default 250 ms). A slow recording does not reverse an acknowledged operation.
