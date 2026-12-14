@@ -1,36 +1,37 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "2.2.0",
-  "sha256": "17d490cd5eef7310c7ee12cd10cefac44a0f8d0ee4284308911cd0d86e600da2",
-  "integrity": "sha512-B34TvfKwGSX99UdnPfa7aZ9kaY0awjnnP4oN4/JYCaxaqtboBHVB3vejYZ1n4I6Lkol7MZwe3BP58O0YbRyS8g==",
+  "version": "3.0.0-rc.0",
+  "sha256": "d52517bde4b09cfd6af76eb623ecf161c0cd631c8de7318c37c2dfa7ba97bb6e",
+  "integrity": "sha512-rMpXxleuU6aSCS3tjIJIhFpTzdDQkmdUvivvGYnQ0yREz9a+CNweOwKWZQXz1VgjM6wKecPJr9JcdIYm7Ubcgg==",
   "dependencies": {
-    "footprint-blueprint": "2.1.0",
-    "footprintjs": "14.3.0",
+    "footprint-blueprint": "3.0.0",
+    "footprintjs": "14.11.0",
     "zod": "4.6.5",
-    "foottrace": "2.3.2"
+    "foottrace": "3.3.1"
   },
   "runtime": [
     {
       "name": "footprint-blueprint",
-      "version": "2.1.0",
-      "integrity": "sha512-y+N0yJzmVux41STDVazR4cYB3d/KlwcIfIYHSCvIeVbju7a20KyiSdDPNhsTpxnNMBOKDhQubTuJsNY5chCy0w=="
+      "version": "3.0.0",
+      "integrity": "sha512-wxdnG3WSnOTM36T61/T2y5+5bcNnYOXytrMU/Ugp+ilvnl6e4+u91GHhuce93crIcxVZ7fv6aQmIDJSiyqxTeA=="
     },
     {
       "name": "footprintjs",
-      "version": "14.3.0",
-      "integrity": "sha512-pekliA0XwBZfBI2AF9Ce5YfgmC6p+CwqpERqCJvSjxFvFoBwgy5E9OoDWUs87uUdR9xb4BNxvhMIpe+NTfZYXA=="
+      "version": "14.11.0",
+      "integrity": "sha512-3Hevi/cxaCJx0b4gsULJ7qbJM9+Fpu5YS/T5t477H50jYbJOT9bTtLJg71yVTMuBtYb0U0O+dNt+T8WYEiImGg=="
+    },
+    {
+      "name": "foottrace",
+      "version": "3.3.1",
+      "integrity": "sha512-EeGa+UoCLFe7Jx89YHE/vGSKvTNQgIl8BbCR7M4QY6zrb84I7Ue709lqPVqVemrADgQEejeQf5nFjeHt2lOPlA=="
     },
     {
       "name": "zod",
       "version": "4.6.5",
       "integrity": "sha512-v5l/aFXZQeai4awLbOpSoHecE9UiMrnfx75tEXLjNonXVARxQ5mOeipTjROUchszUNCqnE+hqAMujRsRHsut2Q=="
-    },
-    {
-      "name": "foottrace",
-      "version": "2.3.2",
-      "integrity": "sha512-/+jT3hg6SxvHQVd1LVi/CqagL+wkwlqQmNuvaGJCstb7h6nwVyHGKIJGaqQVL5eedXpVYUSV9zXrcMAVZ7xbfA=="
     }
   ],
   "githubRepository": "footprintjs/smallbusiness-footprint",
-  "repository": "git+https://github.com/footprintjs/smallbusiness-footprint.git"
+  "repository": "git+https://github.com/footprintjs/smallbusiness-footprint.git",
+  "tag": "next"
 }
