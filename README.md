@@ -4,7 +4,7 @@ For backend developers connecting configurable commerce workflows to their own s
 
 [Release-kit quickstart](docs/QUICKSTART.md) · [Integration contracts](docs/INTEGRATION.md) · [Guarantees and ownership](#guarantees-and-ownership)
 
-**Version 2.2.0** requires `footprint-blueprint@2.1.0`, `footprintjs@14.3.0`, `foottrace@2.3.2` and Zod on Node 24.15–24.x. The checkout uses a development copy of the published Blueprint 2.1.0 archive. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
+**Version 3.0.0** requires `footprint-blueprint@3.0.0`, `footprintjs@14.11.0`, `foottrace@3.3.1` and `zod@4.6.5` on Node 24.15–24.x. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
 
 SMB is optional. Framework-only applications use Blueprint directly; commerce consumers can install SMB and its declared dependencies are installed automatically. Within Blueprint, focused subpaths select runtime entry graphs and dynamic `import()` provides loading on demand. Ordinary dependency downloads still occur at package installation.
 

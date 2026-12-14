@@ -163,21 +163,21 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  footprint-blueprint: file:vendor/footprint-blueprint-2.1.0-release.tgz
+  footprint-blueprint: file:vendor/footprint-blueprint-3.0.0-release.tgz
 
 importers:
 
   .:
     dependencies:
       footprint-blueprint:
-        specifier: file:vendor/footprint-blueprint-2.1.0-release.tgz
-        version: file:vendor/footprint-blueprint-2.1.0-release.tgz(zod@4.6.5)
+        specifier: file:vendor/footprint-blueprint-3.0.0-release.tgz
+        version: file:vendor/footprint-blueprint-3.0.0-release.tgz(zod@4.6.5)
       footprintjs:
-        specifier: 14.3.0
-        version: 14.3.0(foottrace@2.3.2)(zod@4.6.5)
+        specifier: 14.11.0
+        version: 14.11.0(foottrace@3.3.1)(zod@4.6.5)
       foottrace:
-        specifier: 2.3.2
-        version: 2.3.2
+        specifier: 3.3.1
+        version: 3.3.1
       zod:
         specifier: 4.6.5
         version: 4.6.5
@@ -502,23 +502,23 @@ packages:
       picomatch:
         optional: true
 
-  footprint-blueprint@file:vendor/footprint-blueprint-2.1.0-release.tgz:
-    resolution: {integrity: sha512-y+N0yJzmVux41STDVazR4cYB3d/KlwcIfIYHSCvIeVbju7a20KyiSdDPNhsTpxnNMBOKDhQubTuJsNY5chCy0w==, tarball: file:vendor/footprint-blueprint-2.1.0-release.tgz}
-    version: 2.1.0
+  footprint-blueprint@file:vendor/footprint-blueprint-3.0.0-release.tgz:
+    resolution: {integrity: sha512-wxdnG3WSnOTM36T61/T2y5+5bcNnYOXytrMU/Ugp+ilvnl6e4+u91GHhuce93crIcxVZ7fv6aQmIDJSiyqxTeA==, tarball: file:vendor/footprint-blueprint-3.0.0-release.tgz}
+    version: 3.0.0
     engines: {node: '>=24.15.0 <25'}
 
-  footprintjs@14.3.0:
-    resolution: {integrity: sha512-pekliA0XwBZfBI2AF9Ce5YfgmC6p+CwqpERqCJvSjxFvFoBwgy5E9OoDWUs87uUdR9xb4BNxvhMIpe+NTfZYXA==}
+  footprintjs@14.11.0:
+    resolution: {integrity: sha512-3Hevi/cxaCJx0b4gsULJ7qbJM9+Fpu5YS/T5t477H50jYbJOT9bTtLJg71yVTMuBtYb0U0O+dNt+T8WYEiImGg==}
     engines: {node: '>=22'}
     peerDependencies:
-      foottrace: ^2.3.1
+      foottrace: ^2.3.1 || ^3.1.0
       zod: ^3.0.0 || ^4.0.0
     peerDependenciesMeta:
       zod:
         optional: true
 
-  foottrace@2.3.2:
-    resolution: {integrity: sha512-/+jT3hg6SxvHQVd1LVi/CqagL+wkwlqQmNuvaGJCstb7h6nwVyHGKIJGaqQVL5eedXpVYUSV9zXrcMAVZ7xbfA==}
+  foottrace@3.3.1:
+    resolution: {integrity: sha512-EeGa+UoCLFe7Jx89YHE/vGSKvTNQgIl8BbCR7M4QY6zrb84I7Ue709lqPVqVemrADgQEejeQf5nFjeHt2lOPlA==}
     engines: {node: '>=22'}
 
   fsevents@2.3.3:
@@ -938,22 +938,22 @@ snapshots:
     optionalDependencies:
       picomatch: 4.0.7
 
-  footprint-blueprint@file:vendor/footprint-blueprint-2.1.0-release.tgz(zod@4.6.5):
+  footprint-blueprint@file:vendor/footprint-blueprint-3.0.0-release.tgz(zod@4.6.5):
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1
-      footprintjs: 14.3.0(foottrace@2.3.2)(zod@4.6.5)
-      foottrace: 2.3.2
+      footprintjs: 14.11.0(foottrace@3.3.1)(zod@4.6.5)
+      foottrace: 3.3.1
     transitivePeerDependencies:
       - zod
 
-  footprintjs@14.3.0(foottrace@2.3.2)(zod@4.6.5):
+  footprintjs@14.11.0(foottrace@3.3.1)(zod@4.6.5):
     dependencies:
-      foottrace: 2.3.2
+      foottrace: 3.3.1
     optionalDependencies:
       zod: 4.6.5
 
-  foottrace@2.3.2: {}
+  foottrace@3.3.1: {}
 
   fsevents@2.3.3:
     optional: true
