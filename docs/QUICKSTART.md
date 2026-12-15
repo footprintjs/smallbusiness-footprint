@@ -6,7 +6,7 @@ The release kit includes a small booking example and a publication example. They
 
 ## Current checkout
 
-Upgrade Blueprint to 3.0.0, FootPrint to 14.11.0 and Foottrace to 3.3.1 together. Regenerate your lockfile. Confirm the host, commerce library and Blueprint use the same physical engine and reader. Try a saved checkout with both complete and missing evidence before enabling new writes. Keep a newer or unsupported record unknown. The workspace pins a checked Blueprint archive in `vendor/` for development. The public package excludes that file and uses exact numeric dependencies.
+Use Blueprint 4.0.0, FootPrintJS 15.0.0 and Foottrace 3.3.1 together. If another dependency requires FootPrintJS 14, stay on version 3.0.0 of both commerce libraries until you can upgrade the group. Regenerate your lockfile. Confirm the host, commerce library and Blueprint use the same physical engine and reader. Try a saved checkout with both complete and missing evidence before enabling new writes. Keep a newer or unsupported record unknown. The workspace pins a checked Blueprint archive in `vendor/` for development. The public package excludes that file and uses exact numeric dependencies.
 
 Run these commands from the checkout with Node 24.15–24.x and pnpm 12.11.2.
 

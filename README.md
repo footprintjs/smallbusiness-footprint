@@ -4,13 +4,13 @@ For backend developers connecting configurable commerce workflows to their own s
 
 [Release-kit quickstart](docs/QUICKSTART.md) · [Integration contracts](docs/INTEGRATION.md) · [Guarantees and ownership](#guarantees-and-ownership)
 
-**Version 3.0.0** requires `footprint-blueprint@3.0.0`, `footprintjs@14.11.0`, `foottrace@3.3.1` and `zod@4.6.5` on Node 24.15–24.x. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
+**Version 4.0.0** requires `footprint-blueprint@4.0.0`, `footprintjs@15.0.0`, `foottrace@3.3.1` and `zod@4.6.5` on Node 24.15–24.x. See the [migration and verification steps](docs/QUICKSTART.md#current-checkout).
 
 SMB is optional. Framework-only applications use Blueprint directly; commerce consumers can install SMB and its declared dependencies are installed automatically. Within Blueprint, focused subpaths select runtime entry graphs and dynamic `import()` provides loading on demand. Ordinary dependency downloads still occur at package installation.
 
 Use the [release-kit quickstart](docs/QUICKSTART.md) to run the bundled booking and publication examples. See the [changelog](CHANGELOG.md) for the packaging migration.
 
-A commerce configuration and operation library built on footprint-blueprint and FootPrint 14. It supplies seven modules, two example business profiles, terminology, strict action schemas, scoped execution and recorded operation charts. Applications supply storage and authoritative business implementations.
+A commerce configuration and operation library built on footprint-blueprint and FootPrintJS. It supplies seven modules, two example business profiles, terminology, strict action schemas, scoped execution and recorded operation charts. Applications supply storage and authoritative business implementations.
 
 Use `smallbusiness-footprint/metadata` in a browser to consume profiles, modules, capabilities and action declarations without importing the Node runtime or Footprint executor. Use the main entry point for backend execution.
 

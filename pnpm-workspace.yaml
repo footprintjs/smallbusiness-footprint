@@ -2,4 +2,4 @@ packages:
   - .
 # Development-only reviewed archive. Published package.json keeps the reviewed portable dependency declarations.
 overrides:
-  footprint-blueprint: file:vendor/footprint-blueprint-3.0.0-release.tgz
+  footprint-blueprint: file:vendor/footprint-blueprint-4.0.0-release.tgz
