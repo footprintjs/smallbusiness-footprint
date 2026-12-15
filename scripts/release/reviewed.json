@@ -1,24 +1,24 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "3.0.0",
-  "sha256": "4b9ab47ac4874725ddde3221f0c73f636feba3945effbd0c6a462b2e93987f3e",
-  "integrity": "sha512-g+ZJ+MOwNuoh/KQ/B0LkATgLPoHvqxp5rsSImxwxxLD2/Tn3t/Uxxf+jkeKyIocwBteMQsnBDrnf0hDkil3KTA==",
+  "version": "4.0.0-rc.0",
+  "sha256": "554af7d28cb22a9519eb44e381b55a1855243eb4a48ce31415dabcf5cf90c780",
+  "integrity": "sha512-U/exOjnOoh+G2h35EF6mJyIDOHODh9fBdGiOXpdZNXUD7SrNKr9wqNE5ayqyTIcSfOPzlF6Dtu4+P5gsBp9IhQ==",
   "dependencies": {
-    "footprint-blueprint": "3.0.0",
-    "footprintjs": "14.11.0",
+    "footprint-blueprint": "4.0.0",
+    "footprintjs": "15.0.0",
     "zod": "4.6.5",
     "foottrace": "3.3.1"
   },
   "runtime": [
     {
       "name": "footprint-blueprint",
-      "version": "3.0.0",
-      "integrity": "sha512-wxdnG3WSnOTM36T61/T2y5+5bcNnYOXytrMU/Ugp+ilvnl6e4+u91GHhuce93crIcxVZ7fv6aQmIDJSiyqxTeA=="
+      "version": "4.0.0",
+      "integrity": "sha512-+NcvenpAngMxTAiEqcjb8AvPXuHXv+Ng8+F7Y7yKpdKHFi8YvXyRsKyiHrscP1DrUyiyfM7hoMUkmjrkcXHygA=="
     },
     {
       "name": "footprintjs",
-      "version": "14.11.0",
-      "integrity": "sha512-3Hevi/cxaCJx0b4gsULJ7qbJM9+Fpu5YS/T5t477H50jYbJOT9bTtLJg71yVTMuBtYb0U0O+dNt+T8WYEiImGg=="
+      "version": "15.0.0",
+      "integrity": "sha512-+qR4H3MDKxk4oVp6pYWOfwJjBOoyluIQbWSr4Acv7h6a9a8sjeHI3SNR8bqk7Affhib7zps/QNbXur54XAOAoQ=="
     },
     {
       "name": "foottrace",
@@ -32,5 +32,6 @@
     }
   ],
   "githubRepository": "footprintjs/smallbusiness-footprint",
-  "repository": "git+https://github.com/footprintjs/smallbusiness-footprint.git"
+  "repository": "git+https://github.com/footprintjs/smallbusiness-footprint.git",
+  "tag": "next"
 }

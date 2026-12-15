@@ -1,3 +1,7 @@
+# 4.0.0 — 2026-12-15
+
+- Migration: Upgrade to Blueprint 4.0.0, FootPrintJS 15.0.0 and Foottrace 3.3.1 as a set. Regenerate the host lockfile. Custom flow builders must use the same engine as the library. Check one saved order with full evidence and one with missing evidence before enabling new recordings.
+
 # 3.0.0 — 2026-12-14
 
 - Migration: Upgrade to Blueprint 3.0.0, footprintjs 14.11.0 and foottrace 3.3.1 as a set. Confirm one shared engine and reader before enabling new recordings.
