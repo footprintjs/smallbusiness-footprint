@@ -1,3 +1,8 @@
+# 5.0.0 — 2026-12-19
+
+- Upgrade Blueprint to 5.0.0, FootPrintJS to 15.2.0 and Foottrace to 4.0.0 together. Custom flow builders must share the same engine and reader. If your app requires Foottrace 3, keep both commerce libraries on 4.0.0.
+- Check a saved order with complete and missing evidence before enabling new captures. Include `derived` and `recorded-derivation` if your app handles every graph edge.
+
 # 4.0.0 — 2026-12-15
 
 - Migration: Upgrade to Blueprint 4.0.0, FootPrintJS 15.0.0 and Foottrace 3.3.1 as a set. Regenerate the host lockfile. Custom flow builders must use the same engine as the library. Check one saved order with full evidence and one with missing evidence before enabling new recordings.
