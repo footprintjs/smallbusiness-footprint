@@ -78,7 +78,11 @@ export function createBusinessServiceRegistry(repo: BusinessRepository | undefin
   const operations = createBusinessOperations(repo, options.providers, overrides);
   const registry = { ...DEFAULT_FLOWS, ...options.flowRegistry };
   const requests = new Map<string, BusinessRequest>(); const dependencies = (action: string) => ({ requests, operation: Object.hasOwn(operations, action) ? operations[action] : undefined });
-  const build = (action: string, type?: BusinessType) => resolveFlowBuilder(action, type, registry)?.(dependencies(action), type ? termsForType(type) : undefined);
+  // Description and topology charts outlive the caller. Only executeService
+  // gets the active private request store after the command was authorized.
+  const build = (action: string, type?: BusinessType) => resolveFlowBuilder(action, type, registry)?.(
+    { ...dependencies(action), requests: { get: () => undefined } }, type ? termsForType(type) : undefined,
+  );
   const meta = (flow: BusinessFlowChart, flowId: string) => ({ flowId, description: flow.description, stageDescriptions: Object.fromEntries(flow.stageDescriptions), buildTimeStructure: flow.buildTimeStructure });
   const describe = (action: string, type?: BusinessType) => { const flow = build(action, type); return flow ? { actionId: action, description: flow.description, stages: [...flow.stageDescriptions].map(([id, description]) => ({ name: id, id, description })) } : undefined; };
   return {
