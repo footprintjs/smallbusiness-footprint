@@ -34,7 +34,7 @@ type Operator = keyof typeof limits;
 type Fact =
   | { kind: 'shipping'; reason: keyof typeof shipping }
   | { kind: 'payment'; reason: keyof typeof payment }
-  | { kind: 'gateway'; service: 'payment' | 'order-storage'; retry: Recovery }
+  | { kind: 'gateway'; reason: 'timeout'; service: 'payment' | 'order-storage'; retry: Recovery }
   | { kind: 'rule'; operator: Operator; actual: number; required: number; passed: false }
   | { kind: 'stock'; available: number; required: number; shortfall: true }
   | { kind: 'unavailable'; reason: 'off-sale' }
@@ -79,7 +79,7 @@ function show(e: Fields): CommerceWhy {
       return size === 4 && steps ? result(steps) : unknown;
     }
     case 'gateway':
-      if (size === 5 && (e.service === 'payment' || e.service === 'order-storage') &&
+      if (size === 6 && e.reason === 'timeout' && (e.service === 'payment' || e.service === 'order-storage') &&
           (e.retry === 'succeeded' || e.retry === 'failed' || e.retry === 'unknown'))
         return result([e.service === 'payment' ? 'Payment service' : 'Order storage',
           'Wait limit reached', 'Timeout reported'], e.retry);
@@ -106,7 +106,7 @@ function show(e: Fields): CommerceWhy {
       break;
     case 'database':
       if (size === 4 && e.reason === 'duplicate-receipt')
-        return result(['ID already used', 'Save refused', 'Not saved']);
+        return result(['ID already used', 'Save refused', 'This attempt blocked']);
       break;
     case 'bank':
       if (size === 5 && e.reason === 'authorization-failed' && (e.later === 'unknown' || e.later === 'captured'))

@@ -13,3 +13,11 @@ The reader accepts at most 16,384 JSON characters for a single root run. It chec
 For both numeric checks, the record must include the derived comparison and its two operands. Use `derive()` and `decide()` with full reads, read sources, write provenance, capture coverage and a control dependency recorder. The adjacent tests show the required stage and field names.
 
 A positive result carries edge kinds and whether forward impact was found. It never includes customer data or the values used by the comparison. Its `complete` flag stays false because the local check alone cannot explain everything outside it. Missing or incompatible evidence returns `undefined`. This reader does not authenticate the archive or infer what happened inside a provider.
+
+Import `readCommerceCheck` from `smallbusiness-footprint/diagnostics/why/native`. Pass the JSON string and one of the independent expectations below. Each protected field must have a single recorded set at its named visit, unchanged at the end of the run.
+
+- `{kind:'signal', binding, signal, finding}` expects `observe` to save binding and signal, `rule` to compare signal by equality, then `matched` to save finding. The default is `unknown`.
+- `{kind:'stock', binding, supplied, expected}` starts with `inventory` saving request (the binding) and supplied, then `demand` saving expected.
+- `{kind:'message', binding, supplied, expected}` has the same inputs at `message` and `template`.
+
+Both quantity checks end in `compare` deriving `shortfall` from supplied less than expected, `check` testing shortfall equal to true (default `unclear`), and `short` writing finding as `insufficient-stock` or `missing-detail` respectively.

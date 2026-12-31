@@ -52,7 +52,13 @@ export function checkRun(saved: unknown, input: CommerceCheck): string | undefin
       !ids.every((id, i) => fields(log[i]) && log[i].stageId === id && log[i].idx === i &&
         log[i].runtimeStageId === id + '#' + i)) return;
   const agrees = (i: number, key: string, value: unknown) =>
-    fields(log[i].overwrite) && log[i].overwrite[key] === value && state[key] === value;
+    state[key] === value && log.every((visit, j) => {
+      if (!fields(visit.overwrite) || !Array.isArray(visit.trace)) return false;
+      // An identical final value cannot certify an intervening change of identity.
+      const writes = visit.trace.filter((t: unknown) => fields(t) && t.path === key);
+      return i === j ? visit.overwrite[key] === value && writes.length === 1 && writes[0].verb === 'set'
+        : !Object.hasOwn(visit.overwrite, key) && writes.length === 0;
+    });
   if (input.kind === 'signal') {
     if (agrees(0, 'binding', input.binding) && agrees(0, 'signal', input.signal) &&
         agrees(2, 'finding', input.finding)) return runId;

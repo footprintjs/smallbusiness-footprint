@@ -37,13 +37,16 @@ function pair(kind: 'message' | 'stock') {
   return { kind, binding: kind === 'stock' ? binding : '12345678-1234-4567-8000-000000000001', supplied: 2, expected: 3 };
 }
 
-async function shortage(kind: 'message' | 'stock', mode: 'derive' | 'plain' | 'missing' = 'derive') {
+async function shortage(kind: 'message' | 'stock', mode: 'derive' | 'plain' | 'missing' | 'restore' = 'derive') {
   const input = pair(kind);
   const chart = flowChart<Inputs>('Available', s => {
     s.request = input.binding;
     s.supplied = input.supplied;
   }, kind === 'message' ? 'message' : 'inventory')
-    .addFunction('Required', s => { if (mode !== 'missing') s.expected = input.expected; },
+    .addFunction('Required', s => {
+      if (mode === 'restore') s.request = 'different';
+      if (mode !== 'missing') s.expected = input.expected;
+    },
       kind === 'message' ? 'template' : 'demand')
     .addFunction('Check quantity', s => {
       if (mode === 'plain') s.shortfall = s.supplied < s.expected;
@@ -52,6 +55,7 @@ async function shortage(kind: 'message' | 'stock', mode: 'derive' | 'plain' | 'm
     .addDeciderFunction('Refuse?', s =>
       decide(s, [{ when: { shortfall: { eq: true } }, then: 'short' }], 'unclear'), 'check')
     .addFunctionBranch('short', 'Insufficient', s => {
+      if (mode === 'restore') s.request = input.binding;
       s.finding = kind === 'message' ? 'missing-detail' : 'insufficient-stock';
     })
     .addFunctionBranch('unclear', 'Unknown', s => { s.finding = 'unknown'; })
@@ -116,7 +120,7 @@ describe('saved commerce checks', () => {
       const crossed = JSON.parse(bytes);
       crossed.commitLog[0].overwrite.request = 'crossed';
       expect(await readCommerceCheck(JSON.stringify(crossed), expected)).toBeUndefined();
-      for (const mode of ['plain', 'missing'] as const) {
+      for (const mode of ['plain', 'missing', 'restore'] as const) {
         expect(await readCommerceCheck(await shortage(kind, mode), expected)).toBeUndefined();
       }
     });

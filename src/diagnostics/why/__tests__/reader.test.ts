@@ -26,11 +26,17 @@ describe('one order, one saved decision', () => {
   });
   test('a recovered service cannot establish payment or screen delivery', () => {
     for(const service of ['payment','order-storage']) for(const retry of ['succeeded','failed','unknown']){
-      const result=read({kind:'gateway',service,retry});
+      const result=read({kind:'gateway',reason:'timeout',service,retry});
       expect(result).toMatchObject({status:'explained',recovery:retry});
       expect(JSON.stringify(result)).not.toMatch(/charged|paid|received by|delivered/i);
     }
-    expect(read({kind:'gateway',service:'payment',retry:'ok'})).toEqual(unknown);
+    for (const bad of [{}, {reason:'connection'}, {reason:'refused'}, {reason:'timeout',retry:'ok'}])
+      expect(read({kind:'gateway',service:'payment',retry:'succeeded',...bad})).toEqual(unknown);
+  });
+  test('refusing the current receipt leaves prior saves open', () => {
+    expect(read({kind:'database',reason:'duplicate-receipt'})).toMatchObject({
+      steps:['ID already used','Save refused','This attempt blocked'],
+    });
   });
   test('only an observed failing business rule explains a refusal', () => {
     const failed={kind:'rule',operator:'gte',actual:1,required:2,passed:false};

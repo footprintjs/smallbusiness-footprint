@@ -12,7 +12,9 @@ const view = readCommerceWhy(
 if (view.status === 'explained') console.log(view.steps);
 ```
 
-The caller admits the record before creating this small projection. Verify ownership, identity, freshness, consistency and the actual failed check. Use [the native reader](../why-native/README.md) first for compatible saved runs. Older systems can supply their own validated results. Never substitute the current inventory, infer a decision from two reads, or accept a reason from a URL. The reader checks the supplied facts for consistency. It cannot authenticate them.
+The caller admits the record before creating this small projection. Verify ownership, identity, freshness, consistency and the actual failed check. Use [the native reader](WHY-NATIVE.md) first for compatible saved runs. Older systems can supply their own validated results. Never substitute the current inventory, infer a decision from two reads, or accept a reason from a URL. The reader checks the supplied facts for consistency. It cannot authenticate them.
+
+A gateway record must include an explicit timeout reason. Retrying for any other reason cannot establish a timeout. A database refusal applies only to this save attempt. Check any earlier attempts separately.
 
 Pass plain data, with only the keys in `CommerceWhyRecord`. Use opaque identifiers (letters, digits, period, dash, underscore or colon, up to 256 characters). The result contains no identifiers. Show the numbers only when the owner may see them. Keep private reasoning and customer contact details out of the input. Live proxies are outside this contract.
 
