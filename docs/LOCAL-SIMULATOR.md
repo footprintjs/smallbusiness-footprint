@@ -10,15 +10,15 @@ A shop registers only its supported examples on a disposable server. Blueprint r
 ```ts
 import { createCommerceSimulator } from 'smallbusiness-footprint/testing/simulator';
 
-const localQuote = (reply: { status?: number }) => ({ observedStatus: reply.status ?? null });
+const localQuote = (status?: number) => ({ observedStatus: status ?? null });
 const practice = createCommerceSimulator([
   { category: 'provider', service: 'Courier', api: 'Get quote', cases: [
-    { id: 'no-service', fault: 'http-503', run: fault => localQuote({ status: fault.status }) },
-    { id: 'missing-rate', fault: 'missing', run: () => localQuote({}) },
+    { id: 'no-service', fault: 'http-503', run: fault => localQuote(fault.status) },
+    { id: 'missing-rate', fault: 'missing', run: () => localQuote() },
   ] },
 ]);
 ```
 
 The example models two outcomes in memory. For an integration test, replace localQuote with your local handler using an isolated provider. A callback is trusted application code. This library cannot prevent a live adapter from making a real charge. Isolate processes, credentials, data and transport in the launcher. Never mount a practice API on a live store.
 
-The screen's async run callback opens the real saved-order Why view and returns nothing, or returns `{ observedStatus }` when the browser observed the checkout reply before an order existed. Pass null when no reply was received. The optional clear callback removes any prior order. A menu choice never proves a cause. A status alone cannot establish delivery, payment, retry or why a service failed.
+The screen's async run callback opens the real saved-order Why view and returns nothing, or returns `{ observedStatus }` when the browser observed the checkout reply before an order existed. Pass null when no reply was received. If you display saved orders, provide a clear callback to remove the prior order when the selection changes and before every run, including repeats. A menu choice never proves a cause. A status alone cannot establish delivery, payment, retry or why a service failed.

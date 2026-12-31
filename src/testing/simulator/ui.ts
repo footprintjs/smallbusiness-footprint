@@ -4,7 +4,7 @@ import type { SimulationChoice } from 'footprint-blueprint/testing/simulator';
 export interface PracticeControls {
   readonly catalog: readonly SimulationChoice[];
   readonly run: (id: string) => Promise<void | { observedStatus: number | null }>;
-  /** Remove a previous app-owned explanation when the operator picks another case. */
+  /** Remove a previous app-owned explanation on a selection change and before every run. */
   readonly clear?: () => void;
 }
 const categories = new Map([
@@ -144,6 +144,8 @@ export function mountCommerceSimulator(container: HTMLElement, options: Practice
     for (const control of [...controls, launch]) control.disabled = true;
     status.textContent = 'Running the sample…';
     try {
+      options.clear?.();
+      if (!mounted) return;
       const result = await options.run(id);
       if (!mounted) return;
       status.textContent = '';
