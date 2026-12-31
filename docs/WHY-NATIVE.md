@@ -10,7 +10,7 @@ The reader accepts at most 16,384 JSON characters for a single root run. It chec
 | Message | The bound request and two field counts. The supplied count must be lower than the requirement, with at most 99 required fields. |
 | Stock | The bound request, recorded available quantity and recorded demand. A separate availability flag does not prove the quantity comparison ran. |
 
-For both numeric checks, the record must include the derived comparison and its two operands. Use `derive()` and `decide()` with full reads, read sources, write provenance, capture coverage and a control dependency recorder. The adjacent tests show the required stage and field names.
+For both numeric checks, the record must include the derived comparison and its two operands. Use `derive()` and `decide()` with full reads, read sources, write provenance, capture coverage and a control dependency recorder. The stage and field names below match the source tests in `src/diagnostics/why-native/__tests__/native.test.ts`.
 
 A positive result carries edge kinds and whether forward impact was found. It never includes customer data or the values used by the comparison. Its `complete` flag stays false because the local check alone cannot explain everything outside it. Missing or incompatible evidence returns `undefined`. This reader does not authenticate the archive or infer what happened inside a provider.
 

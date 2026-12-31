@@ -1,4 +1,4 @@
-# Unreleased
+# 5.1.0 — 2026-12-31
 
 - Added read-only Why explanations for saved commerce checks, including business rules. A separate native reader checks the recorded decision, inputs and forward impact with Foottrace. Unsupported evidence stays unknown.
 
