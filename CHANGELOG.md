@@ -1,5 +1,6 @@
-# 5.0.0 — Unreleased
+# 5.0.0-rc.0 — 2026-12-31
 
+- Standalone operations now preserve redaction settings and use a private request reference once. Display charts cannot consume a pending operation.
 - Migration: Upgrade Blueprint to 5.0.0, FootPrintJS to 17.0.1 and Foottrace to 4.6.3 together. Custom flow builders must share the same engine and reader. If your app requires Foottrace 3, keep both commerce libraries on 4.0.0.
 - Check a saved order with complete and missing evidence before enabling new captures. Include `derived` and `recorded-derivation` if your app handles every graph edge.
 
