@@ -8,6 +8,8 @@ For backend developers connecting configurable commerce workflows to their own s
 
 SMB is optional. Framework-only applications use Blueprint directly; commerce consumers can install SMB and its declared dependencies are installed automatically. Within Blueprint, focused subpaths select runtime entry graphs and dynamic `import()` provides loading on demand. Ordinary dependency downloads still occur at package installation.
 
+For a read-only explanation of a saved failure, see [one-click Why](src/diagnostics/why/README.md) and [checking a native record](src/diagnostics/why-native/README.md).
+
 Use the [release-kit quickstart](docs/QUICKSTART.md) to run the bundled booking and publication examples. See the [changelog](CHANGELOG.md) for the packaging migration.
 
 A commerce configuration and operation library built on footprint-blueprint and FootPrintJS. It supplies seven modules, two example business profiles, terminology, strict action schemas, scoped execution and recorded operation charts. Applications supply storage and authoritative business implementations.
