@@ -20,6 +20,8 @@ async function start(ports: RunbookPorts) {
 }
 ```
 
+Use the same ESM engine instance for both the chart and executor. In a CommonJS app, load both with dynamic `import()`. An executor from another engine copy can reject the chart before inspection. Run `npm run build` and `node examples/shared-evidence/owner-approval.mjs` in the checkout to check approval, replay, refusal and missing evidence with synthetic orders.
+
 Persist the checkpoint on the server. On the owner’s response, authenticate the owner, check their authority over this incident and consume their single-use approval link. Load the saved checkpoint, target and versioned runbook from trusted storage. Build the answer from the incident and action in the authenticated proposal shown to the owner. Rebuild the same chart with the trusted adapters in a fresh executor, then call `run.resume(checkpoint, { decision: 'approve', incident, action })` or use the same shape with `decision: 'decline'`. The incident and action must match the saved proposal. The host is responsible for preventing reuse of a used or declined link.
 
 The inspection port returns a finding or `null`. The chart records `inspection: 'found'` for a finding, `'none'` for a read that returned no finding, or `'failed'` when the read throws. It records no error text. An unrecognized finding, no finding, or a failed read records `unresolved` and finishes before approval. A bound decline records `declined`. An unrecognized or mismatched answer records `invalid-decision`. A changed chart binding records `scope-mismatch`.

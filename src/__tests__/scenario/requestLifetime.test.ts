@@ -59,3 +59,35 @@ describe('prepared service request lifetime', () => {
     expect(requests!.size).toBe(0);
   });
 });
+
+it('does not share pending commands with charts built for display', async () => {
+  const started = Promise.withResolvers<void>(), done = Promise.withResolvers<void>();
+  const stores: BusinessFlowDependencies['requests'][] = [];
+  const registry = createBusinessServiceRegistry(undefined, {
+    scope: fixtureScope,
+    prepare: async (_, input) => ({ input, context }),
+    operations: { [action]: async () => {
+      started.resolve();
+      await done.promise;
+      return { acknowledgement: 'committed', output: {} };
+    } },
+    flowRegistry: { [action]: { default(deps) {
+      stores.push(deps.requests);
+      return createBusinessOperationFlow(action, deps);
+    } } },
+  });
+  const running = registry.executeService(action, command, context);
+  await started.promise;
+  try {
+    const [ref] = (stores[0] as Map<string, unknown>).keys();
+    expect(stores[0].get(ref)).toBeDefined();
+    registry.getFlow(action);
+    registry.getTypedFlow(action, context.businessType);
+    registry.describeService(action);
+    expect(stores).toHaveLength(4);
+    for (const display of stores.slice(1)) expect(display.get(ref)).toBeUndefined();
+  } finally {
+    done.resolve();
+    await running;
+  }
+});
