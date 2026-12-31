@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "footprint-blueprint": "5.0.0",
-    "footprintjs": "15.2.0",
+    "footprintjs": "17.0.1",
     "zod": "4.6.5",
-    "foottrace": "4.0.0"
+    "foottrace": "4.6.3"
   },
   "devDependencies": {
     "@types/node": "24.19.2",

@@ -6,7 +6,7 @@ The release kit includes a small booking example and a publication example. They
 
 ## Current checkout
 
-Use Blueprint 5.0.0, FootPrintJS 15.2.0 and Foottrace 4.0.0 together. If your application requires Foottrace 3, stay on version 4.0.0 of both commerce libraries. For FootPrintJS 14, stay on 3.0.0.
+Use Blueprint 5.0.0, FootPrintJS 17.0.1 and Foottrace 4.6.3 together. If your application requires Foottrace 3, stay on version 4.0.0 of both commerce libraries. For FootPrintJS 14, stay on 3.0.0.
 
 Regenerate the lockfile and confirm that the host, commerce library and Blueprint share one physical engine and reader. Try a saved checkout with complete and missing evidence before enabling new writes. Keep unsupported records unknown.
 
@@ -17,6 +17,8 @@ Run these commands from the checkout with Node 24.15–24.x and pnpm 12.11.2.
 ```sh
 pnpm install --frozen-lockfile --ignore-scripts
 pnpm run typecheck
+pnpm run build
+node examples/shared-evidence/owner-approval.mjs
 pnpm exec vitest run src/__tests__/scenario/runtimeCohort.test.ts src/__tests__/scenario/nativeBackwalkAdoption.test.ts
 ```
 

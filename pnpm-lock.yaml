@@ -173,11 +173,11 @@ importers:
         specifier: file:vendor/footprint-blueprint-5.0.0-release.tgz
         version: file:vendor/footprint-blueprint-5.0.0-release.tgz(zod@4.6.5)
       footprintjs:
-        specifier: 15.2.0
-        version: 15.2.0(foottrace@4.0.0)(zod@4.6.5)
+        specifier: 17.0.1
+        version: 17.0.1(foottrace@4.6.3)(zod@4.6.5)
       foottrace:
-        specifier: 4.0.0
-        version: 4.0.0
+        specifier: 4.6.3
+        version: 4.6.3
       zod:
         specifier: 4.6.5
         version: 4.6.5
@@ -503,12 +503,12 @@ packages:
         optional: true
 
   footprint-blueprint@file:vendor/footprint-blueprint-5.0.0-release.tgz:
-    resolution: {integrity: sha512-ZVJFKrFkM6Igmynt8pW2IIYoDMI77My6ZR+qstD40hnrtG6FU1YEMSTVUFGCddQuIz6DXGqMmYk+OhB1bl89xA==, tarball: file:vendor/footprint-blueprint-5.0.0-release.tgz}
+    resolution: {integrity: sha512-cQJB13UOntwG43Bt7mP/4zHqhGHzXCgGh4higXySh5k3BLgHj0NroVju4wbdLDAdf6dBNBpIO141pPfAkbO5lA==, tarball: file:vendor/footprint-blueprint-5.0.0-release.tgz}
     version: 5.0.0
     engines: {node: '>=24.15.0 <25'}
 
-  footprintjs@15.2.0:
-    resolution: {integrity: sha512-8vy7dofTWc/ck3s7JjGCRoEZfdjJwJHZ6yYf2zsURsuliswIF/y8czI6fzOgizzCcaWUNLG0ZhNuAGua/9HRBQ==}
+  footprintjs@17.0.1:
+    resolution: {integrity: sha512-vbDJDOq79l6byNnBUSsi65I8T3Ti5T/EVcSwUzSEt80fiP7tWcCzSbJBIVQPqz4fc1YTDFTqfuNBCk1vuSoqWw==}
     engines: {node: '>=22'}
     peerDependencies:
       foottrace: ^3.1.0 || ^4.0.0
@@ -517,8 +517,8 @@ packages:
       zod:
         optional: true
 
-  foottrace@4.0.0:
-    resolution: {integrity: sha512-5zfq0c60PGxWjFX2yq3BXMnTMntf0giqpNZUNGNavhANw2V51upMFBmgff/DVJZRpQLw3zBU2SoDl2ZqkBufYA==}
+  foottrace@4.6.3:
+    resolution: {integrity: sha512-sq2aKRJXGI183/70ciqcKaoqvJtpt5fl0/2NenpKo0tKs9cXph6F/y1Fiq85y7H1SechFSfBi/M/96ehLFJ29w==}
     engines: {node: '>=22'}
 
   fsevents@2.3.3:
@@ -942,18 +942,18 @@ snapshots:
     dependencies:
       ajv: 8.20.0
       ajv-formats: 3.0.1
-      footprintjs: 15.2.0(foottrace@4.0.0)(zod@4.6.5)
-      foottrace: 4.0.0
+      footprintjs: 17.0.1(foottrace@4.6.3)(zod@4.6.5)
+      foottrace: 4.6.3
     transitivePeerDependencies:
       - zod
 
-  footprintjs@15.2.0(foottrace@4.0.0)(zod@4.6.5):
+  footprintjs@17.0.1(foottrace@4.6.3)(zod@4.6.5):
     dependencies:
-      foottrace: 4.0.0
+      foottrace: 4.6.3
     optionalDependencies:
       zod: 4.6.5
 
-  foottrace@4.0.0: {}
+  foottrace@4.6.3: {}
 
   fsevents@2.3.3:
     optional: true
