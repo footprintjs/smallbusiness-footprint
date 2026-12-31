@@ -503,8 +503,8 @@ packages:
         optional: true
 
   footprint-blueprint@file:vendor/footprint-blueprint-5.0.0-release.tgz:
-    resolution: {integrity: sha512-astFv4ZWUjuJfwSbbtzhyITu+qt1XlY+jdhC2QV44LMg6zdrJ36Dk32xabhk8DsUUWt8cHRkaQB4MLDsiSJeAQ==, tarball: file:vendor/footprint-blueprint-5.0.0-release.tgz}
-    version: 5.0.0-rc.0
+    resolution: {integrity: sha512-5RtpUcsFBfUiJDEEhF1KFv5r/zb3yVjTznIBSVvBjkX2FWioiIhbMf9R3x+l/qmF9985n4jL94e7i0UoD2uc+g==, tarball: file:vendor/footprint-blueprint-5.0.0-release.tgz}
+    version: 5.0.0
     engines: {node: '>=24.15.0 <25'}
 
   footprintjs@17.0.1:
