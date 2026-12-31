@@ -1,8 +1,8 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "5.0.0",
-  "sha256": "79973948959914ace8bc598b75fff64fad051cacef1579d42c6e35f269b252a3",
-  "integrity": "sha512-jTqXKtakhZUogbM3wzQJgAfsMZ2dCKYjhYV8bEAr+xUOf5rnZgOln01JInPcuySN1QRfg+sZH8+tdcBcCAq0Eg==",
+  "version": "5.1.0",
+  "sha256": "f1399bfa015e3feb0047d73f7d8da077667669f4011ee8ea8e0e33f4c4109c98",
+  "integrity": "sha512-Cllb5L50vJHISfhIrzFBEyHe8LlhfL1slaXCmHuW/eftcMeutoc3FDZxIA91q3gfvIRm8fw6Zgc9tb6mRX9h+w==",
   "dependencies": {
     "footprint-blueprint": "5.0.0",
     "footprintjs": "17.0.1",
