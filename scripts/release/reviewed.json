@@ -1,10 +1,10 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "5.1.0",
-  "sha256": "f1399bfa015e3feb0047d73f7d8da077667669f4011ee8ea8e0e33f4c4109c98",
-  "integrity": "sha512-Cllb5L50vJHISfhIrzFBEyHe8LlhfL1slaXCmHuW/eftcMeutoc3FDZxIA91q3gfvIRm8fw6Zgc9tb6mRX9h+w==",
+  "version": "5.2.0",
+  "sha256": "5ae89295669c9c926e3302fc9342ba8140b2aeaec3477b4b0ac7a94430648c17",
+  "integrity": "sha512-3qj3p3LB98V5+RQaafL/D5K4fjhSSoRG5adam0fOVMKY9ZF2566YzByRMD77+HJuzsALprfHNLI+JPcIsAxo+Q==",
   "dependencies": {
-    "footprint-blueprint": "5.0.0",
+    "footprint-blueprint": "5.1.0",
     "footprintjs": "17.0.1",
     "zod": "4.6.5",
     "foottrace": "4.6.3"
@@ -12,8 +12,8 @@
   "runtime": [
     {
       "name": "footprint-blueprint",
-      "version": "5.0.0",
-      "integrity": "sha512-5RtpUcsFBfUiJDEEhF1KFv5r/zb3yVjTznIBSVvBjkX2FWioiIhbMf9R3x+l/qmF9985n4jL94e7i0UoD2uc+g=="
+      "version": "5.1.0",
+      "integrity": "sha512-Qv9TNKbZXLL5Pk3U3CS/9Um5987Ze15R1lHmcevB2QQEM+U3AlCkVYhKBBupjALhYzwVHaqBB2mXFobcS/SBJA=="
     },
     {
       "name": "footprintjs",

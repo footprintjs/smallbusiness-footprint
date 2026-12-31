@@ -1,6 +1,6 @@
 {
   "name": "smallbusiness-footprint",
-  "version": "5.1.0",
+  "version": "5.2.0",
   "description": "TypeScript commerce workflows and business profiles on Blueprint: scoped actions, shipping, after-sales and retained operation evidence.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
@@ -14,7 +14,7 @@
     "quickstart:publication": "node examples/shared-evidence/publication.mjs"
   },
   "dependencies": {
-    "footprint-blueprint": "5.0.0",
+    "footprint-blueprint": "5.1.0",
     "footprintjs": "17.0.1",
     "zod": "4.6.5",
     "foottrace": "4.6.3"
@@ -95,6 +95,16 @@
       "types": "./dist/runbooks.d.ts",
       "import": "./dist/runbooks.js",
       "default": "./dist/runbooks.js"
+    },
+    "./testing/simulator": {
+      "types": "./dist/testing/simulator/index.d.ts",
+      "import": "./dist/testing/simulator/index.js",
+      "default": "./dist/testing/simulator/index.js"
+    },
+    "./testing/simulator/ui": {
+      "types": "./dist/testing/simulator/ui.d.ts",
+      "import": "./dist/testing/simulator/ui.js",
+      "default": "./dist/testing/simulator/ui.js"
     }
   },
   "repository": {
